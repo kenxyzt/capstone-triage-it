@@ -11,8 +11,8 @@ API key **sudah dikosongkan** di file ini.
 3. Buka node **OpenAI**:
    - `OpenAI API Base` = `https://opencode.ai/zen/go/v1`
    - `OpenAI API Key` = key OpenCode Go kamu (atau variabel global)
-   - `Model Name` = `glm-5.3`
-   - `Model Kwargs` = `{"default_headers": {"x-opencode-session": "langflow-capstone"}}`
+   - `Model Name` = `deepseek-v4.1-flash`
+   - `Model Kwargs` = `{"default_headers": {"x-opencode-session": "langflow-capstone"}, "reasoning_effort": "medium"}`
 4. Simpan, klik **Playground**, kirim satu keluhan. Contoh yang terbukti:
 
    > "Printer lab 2 gak mau nyetak, semua guru tidak bisa cetak soal ujian besok"

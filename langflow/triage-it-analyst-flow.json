@@ -445,7 +445,8 @@
                 "value": {
                   "default_headers": {
                     "x-opencode-session": "langflow-capstone"
-                  }
+                  },
+                  "reasoning_effort": "medium"
                 },
                 "display_name": "Model Kwargs",
                 "advanced": true,
@@ -492,7 +493,7 @@
                 "placeholder": "",
                 "show": true,
                 "name": "model_name",
-                "value": "",
+                "value": "deepseek-v4.1-flash",
                 "display_name": "Model Name",
                 "advanced": false,
                 "api_editable": false,
@@ -1036,6 +1037,38 @@
             "type": "str"
           }
         }
+      },
+      {
+        "id": "e3",
+        "animated": false,
+        "className": "",
+        "selected": false,
+        "source": "OpenAIModel-Qq77",
+        "target": "ChatOutput-zm2q8",
+        "sourceHandle": "{œdataTypeœ: œOpenAIModelœ, œidœ: œOpenAIModel-Qq77œ, œnameœ: œtext_outputœ, œoutput_typesœ: [œMessageœ]}",
+        "targetHandle": "{œfieldNameœ: œinput_valueœ, œidœ: œChatOutput-zm2q8œ, œinputTypesœ: [œDataœ, œJSONœ, œDataFrameœ, œTableœ, œMessageœ], œtypeœ: œstrœ}",
+        "data": {
+          "sourceHandle": {
+            "dataType": "OpenAIModel",
+            "id": "OpenAIModel-Qq77",
+            "name": "text_output",
+            "output_types": [
+              "Message"
+            ]
+          },
+          "targetHandle": {
+            "fieldName": "input_value",
+            "id": "ChatOutput-zm2q8",
+            "inputTypes": [
+              "Data",
+              "JSON",
+              "DataFrame",
+              "Table",
+              "Message"
+            ],
+            "type": "str"
+          }
+        }
       }
     ],
     "viewport": {
@@ -1045,7 +1078,7 @@
     }
   },
   "is_component": false,
-  "updated_at": "2026-12-12T21:49:38+00:00",
+  "updated_at": "2026-12-12T22:13:34+00:00",
   "webhook": false,
   "endpoint_name": null,
   "tags": null,
@@ -1060,5 +1093,5 @@
   "id": "2feb57dd-8912-4fca-b7f0-be9fbcd837e3",
   "workspace_id": null,
   "name_key": null,
-  "version_token": "81a380e0-f656-4020-9400-2a53496cb98c"
+  "version_token": "a0a0d768-89ca-4919-8419-0d790e41b6fd"
 }
