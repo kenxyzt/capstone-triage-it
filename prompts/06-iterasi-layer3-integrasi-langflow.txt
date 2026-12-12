@@ -1,0 +1,36 @@
+SAM-BUNGAN LANGFLOW — ganti hanya bagian Mode AI. Jangan sentuh apa pun yang lain.
+
+Konteks: flow Langflow sudah jalan dan sudah diuji. Endpoint-nya:
+
+  POST http://127.0.0.1:7860/api/v1/run/2feb57dd-8912-4fca-b7f0-be9fbcd837e3?stream=false
+  Body: {"input_value": "<teks keluhan + kategori + prioritas>", "input_type": "chat", "output_type": "chat"}
+  Jawaban ada di: outputs[0].outputs[0].results.message.text
+  (kalau path itu kosong, cari objek pertama yang punya field message.text)
+
+Yang harus diubah di aplikasi:
+
+1. Form Mode AI (footer) sekarang punya dua isian, bukan base URL OpenAI:
+   - "URL Langflow" — default http://127.0.0.1:7860
+   - "Flow ID" — default 2feb57dd-8912-4fca-b7f0-be9fbcd837e3
+   Simpan keduanya di localStorage (key "helpdesk-triage-v1", field "ai": {url, flowId}), bukan API key.
+   Tidak ada API key di aplikasi. Jangan menyimpan token apa pun.
+
+2. Saat Mode AI aktif dan tiket baru terbit, kirim satu permintaan ke {url}/api/v1/run/{flowId}?stream=false
+   dengan input_value berisi:
+   "Keluhan: <gejala>. Kategori: <kategori>. Prioritas: <prioritas>. SLA: <sla>."
+   Timeout 12000 ms (Langflow butuh 6-9 detik untuk menjawab).
+
+3. Hasil teks dipotong maksimal 400 karakter, tampil sebagai satu bubble tambahan bertag "AI".
+   Kalau gagal/timeout: footer menampilkan "Mode AI: gagal (pakai aturan tetap)" selama 3 detik,
+   tanpa bubble AI, dan aplikasi tetap normal.
+
+4. Teks footer: "Mode AI: mati" / "Mode AI: aktif" / "Mode AI: gagal (pakai aturan tetap)".
+
+5. Semua aturan tetap (kategori, prioritas, SLA, langkah, trace, id tiket) tidak berubah dan tetap
+   jadi sumber kebenaran. Mode AI hanya menambah kalimat analisis.
+
+Setelah selesai, tulis ulang ./index.html dan laporkan: path, ukuran byte, dan PASS/FAIL untuk:
+  L1 Mode AI mati -> tidak ada permintaan jaringan sama sekali (cek DevTools Network)
+  L2 Mode AI aktif + Langflow hidup -> bubble "AI" muncul, isinya bahasa Indonesia
+  L3 Mode AI aktif + URL salah (mis. port 7999) -> muncul "Mode AI: gagal", tiket tetap terbit
+  L4 tiket, prioritas, SLA, dan id tidak berubah dibanding sebelum Mode AI dinyalakan

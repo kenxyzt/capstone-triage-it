@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triage Keluhan IT</title>
+<style>
+:root{--bg:#0b0d10;--panel:#12151a;--panel-alt:#171b21;--line:#232830;--text:#e8eaed;--muted:#8b93a1;--accent:#f0a92b;--ok:#3fb950;--warn:#f0a92b;--high:#f2762b;--critical:#ff3b30}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button{font:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(340px,.9fr);height:100vh}
+.chat{display:flex;flex-direction:column;min-width:0;background:var(--panel)}
+.bar{flex:none;height:36px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line)}
+h1{font-size:13px;font-weight:600;letter-spacing:.2px}
+.sub{font-size:12px;color:var(--muted)}
+.feed{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:80%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.bubble.agent{align-self:flex-start;background:var(--panel-alt)}
+.bubble.user{align-self:flex-end;background:#222933}
+.bubble.in{animation:bubble-in 120ms ease-out}
+@keyframes bubble-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+.tag{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--accent);margin-right:8px}
+.btext{white-space:pre-wrap}
+.chips{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px;border-top:1px solid var(--line)}
+.chip{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel-alt);color:var(--muted);font-size:12px;cursor:pointer}
+.chip.used{opacity:.55}
+.composer{flex:none;height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;border-top:1px solid var(--line)}
+#ta{flex:1;min-width:0;height:40px;resize:none;overflow-y:auto;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel-alt);color:var(--text);font:inherit}
+.send{width:44px;height:44px;flex:none;border-radius:9px;border:1px solid var(--line);background:var(--panel-alt);color:var(--text);font-size:16px;cursor:pointer}
+.chip:hover,.btn:hover,.send:hover,.link:hover{background:#222933}
+.chip:active,.btn:active,.send:active,.link:active{transform:translateY(1px)}
+.side{display:flex;flex-direction:column;min-width:0;overflow-y:auto;border-left:1px solid var(--line);background:var(--panel)}
+.card{padding:16px 20px;border-bottom:1px solid var(--line)}
+.card h2{font-size:11px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.helper{font-size:12px;color:var(--muted);margin-top:4px}
+.meter{display:flex;gap:6px;margin-top:12px}
+.block{flex:1;position:relative;height:8px;border-radius:2px;background:var(--line);opacity:.55}
+.block.on{opacity:1}
+.fill{position:absolute;top:0;left:0;bottom:0;width:0;border-radius:2px;transition:width 200ms ease-out}
+.block.on .fill{width:100%}
+.f1{background:var(--ok)}.f2{background:var(--warn)}.f3{background:var(--high)}.f4{background:var(--critical)}
+.meter-label{font-size:11px;color:var(--muted);margin-top:8px}
+.indicators{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ichip{padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:12px}
+.ichip.on{border-color:var(--accent);color:var(--accent)}
+.trace{position:relative;height:148px;margin-top:12px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:4px 12px 12px;background:var(--panel-alt)}
+.rail{position:absolute;left:0;top:0;width:2px;height:0;background:var(--accent);transition:height 200ms ease-out}
+.trows{position:relative;display:flex;flex-direction:column;gap:4px}
+.fade{position:sticky;top:0;height:1px;flex:none;background:linear-gradient(180deg,var(--panel-alt) 0%,transparent 100%);z-index:1}
+.trow{display:flex;gap:8px;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.thm{color:var(--muted)}
+.tlab{min-width:76px}
+.tsep{color:var(--muted)}
+.trace-empty{color:var(--muted);font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ticket{position:relative;height:232px;margin-top:12px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:12px 16px;background:var(--panel-alt);display:flex;flex-direction:column;gap:8px}
+.ticket.dim{opacity:.4}
+.empty{color:var(--muted);font-size:12px}
+.tid{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.trow2{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:baseline}
+.tlabel{font-size:12px;color:var(--muted)}
+.tvalue{font-size:14px;overflow-wrap:anywhere}
+.tgejala{white-space:pre-wrap}
+.steps{margin-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.tbtns{display:flex;gap:8px;margin-top:12px}
+.btn{padding:4px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel-alt);color:var(--text);font-size:12px;cursor:pointer}
+.foot{margin-top:auto;padding:12px 20px;display:flex;flex-direction:column;gap:8px}
+.foot-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.foot-left{font-size:12px;color:var(--muted)}
+.foot-right{display:flex;gap:12px}
+.link{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 8px;border-radius:999px}
+#aiForm{display:flex;flex-direction:column;gap:8px}
+#aiForm input{height:32px;padding:4px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel-alt);color:var(--text);font:inherit}
+.form-btns{display:flex;gap:8px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #2f6feb;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:899px){
+body{overflow:auto;height:auto}
+.app{display:block;height:auto}
+.feed{height:55vh}
+.side{border-left:0;border-top:1px solid var(--line);overflow:visible}
+.bubble{max-width:92%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="chat">
+    <header class="bar">
+      <h1>Triage Keluhan IT</h1>
+      <span class="sub">demo capstone · tanpa jaringan</span>
+    </header>
+    <div class="feed" id="feed" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div class="chips" id="chips"></div>
+    <div class="composer">
+      <label class="sr-only" for="ta">Keluhan</label>
+      <textarea id="ta" aria-label="Keluhan" rows="1" placeholder="Tulis keluhan… (Enter kirim, Shift+Enter baris baru)"></textarea>
+      <button type="button" id="send" class="send" aria-label="Kirim">→</button>
+    </div>
+  </main>
+  <aside class="side">
+    <section class="card">
+      <h2>Prioritas</h2>
+      <p class="helper">Dihitung dari aturan tetap, bukan tebakan model.</p>
+      <div class="meter" id="meter" role="img" aria-label="Prioritas: belum ditentukan">
+        <div class="block"><div class="fill f1"></div></div>
+        <div class="block"><div class="fill f2"></div></div>
+        <div class="block"><div class="fill f3"></div></div>
+        <div class="block"><div class="fill f4"></div></div>
+      </div>
+      <p class="meter-label" id="meterLabel">belum ditentukan</p>
+    </section>
+    <section class="card">
+      <h2>Indikator</h2>
+      <p class="helper">Chip menyala saat agent mendeteksi kondisi itu.</p>
+      <div class="indicators" id="indicators"></div>
+    </section>
+    <section class="card">
+      <h2>Jejak Agent</h2>
+      <p class="helper">Langkah yang dijalankan sebelum tiket terbit.</p>
+      <div class="trace" id="trace"><div class="rail" id="rail"></div><div class="trows" id="trows"><div class="fade"></div></div></div>
+    </section>
+    <section class="card">
+      <h2>Tiket</h2>
+      <p class="helper">Siap copy ke sistem tiket sekolah.</p>
+      <div class="ticket" id="ticket"><div class="fade"></div></div>
+      <div class="tbtns" id="tbtns" hidden>
+        <button type="button" class="btn" id="copyBtn">Copy tiket</button>
+        <button type="button" class="btn" id="cycleBtn">Koreksi kategori</button>
+      </div>
+      <span id="live" class="sr-only" aria-live="polite"></span>
+    </section>
+    <footer class="foot">
+      <div class="foot-row">
+        <span class="foot-left">Prototipe capstone</span>
+        <span class="foot-right">
+          <button type="button" class="link" id="resetBtn">Reset demo</button>
+          <button type="button" class="link" id="aiToggle">Mode AI: mati</button>
+        </span>
+      </div>
+      <form id="aiForm" hidden>
+        <label class="sr-only" for="aiUrl">URL Langflow</label>
+        <input id="aiUrl" placeholder="URL Langflow" value="http://127.0.0.1:7860" autocomplete="off">
+        <label class="sr-only" for="aiFlow">Flow ID</label>
+        <input id="aiFlow" placeholder="Flow ID" value="2feb57dd-8912-4fca-b7f0-be9fbcd837e3" autocomplete="off">
+        <span class="form-btns">
+          <button type="submit" class="btn">Simpan</button>
+          <button type="button" class="btn" id="aiCancel">Batal</button>
+        </span>
+      </form>
+    </footer>
+  </aside>
+</div>
+<script>
+(function () {
+'use strict';
+const SPEC = Object.freeze({
+  key: 'helpdesk-triage-v1',
+  slots: Object.freeze({
+    objek: /\b(printer|cetak|print|akun|login|wifi|jaringan|internet|file|proyektor|komputer|laptop|password|sandi)\b/i,
+    gejala: /\b(gak|ga|tidak|error|putus|hilang|kedip|mati|lemot|nyangkut|gagal)\b/i,
+    lokasi: /\b(lab\s?\d|ruang guru|aula|perpustakaan|kelas\s?\d+|tu|kantor)\b/i,
+    waktu: /\b(sejak|pagi|tadi|kemarin|baru|hari ini|barusan)\b/i
+  }),
+  categories: Object.freeze([
+    Object.freeze({ label: 'Perangkat Cetak', rx: /\b(printer|cetak|print|tinta|toner|scanner)\b/i }),
+    Object.freeze({ label: 'Akun & Akses', rx: /\b(akun|login|password|sandi|email|akses)\b/i }),
+    Object.freeze({ label: 'Jaringan', rx: /\b(wifi|jaringan|internet|lan|koneksi|putus)\b/i }),
+    Object.freeze({ label: 'Data & Backup', rx: /\b(file|hilang|rapor|data|backup|terhapus)\b/i }),
+    Object.freeze({ label: 'Lain-lain', rx: null })
+  ]),
+  indicators: Object.freeze([
+    Object.freeze({ label: 'Dampak luas', rx: /(lab|aula|ruang guru|seluruh|semua)/i }),
+    Object.freeze({ label: 'Butuh akses admin', rx: /(admin|server|akun|password|sandi)/i }),
+    Object.freeze({ label: 'Data berisiko', rx: /(rapor|nilai|file|data|backup|hilang)/i }),
+    Object.freeze({ label: 'Ada tenggat', rx: /(ujian|asesmen|besok|sekarang|segera)/i }),
+    Object.freeze({ label: 'Perlu kunjungan fisik', rx: /(printer|cetak|proyektor|kabel|perangkat)/i })
+  ]),
+  kritis: /(ujian|asesmen)/i,
+  sedang: /(gak bisa|tidak bisa|mati|error|putus|gagal)/i,
+  tinggiInd: Object.freeze(['Dampak luas', 'Butuh akses admin', 'Ada tenggat']),
+  sla: Object.freeze({ Kritis: '30 menit', Tinggi: '3 jam kerja', Sedang: '8 jam kerja', Rendah: '2 hari kerja' }),
+  meterLevel: Object.freeze({ Rendah: 1, Sedang: 2, Tinggi: 3, Kritis: 4 }),
+  steps: Object.freeze({
+    'Perangkat Cetak': Object.freeze(['Cek antrean cetak di komputer pengirim', 'Matikan printer, cabut daya 30 detik, nyalakan ulang', 'Cek tinta/toner dan tumpukan kertas', 'Eskalasi ke vendor dengan nomor tiket bila tetap gagal']),
+    'Akun & Akses': Object.freeze(['Pastikan akun terdaftar di direktori sekolah', 'Reset kata sandi lewat panel admin', 'Minta pengguna login ulang dan uji satu email', 'Catat perubahan pada log akses']),
+    'Jaringan': Object.freeze(['Cek status lampu access point di ruang terkait', 'Uji koneksi dari perangkat lain di ruang yang sama', 'Restart access point / switch port terkait', 'Jika meluas, eskalasi ke ISP dengan nomor tiket']),
+    'Data & Backup': Object.freeze(['Hentikan penulisan data pada perangkat terkait', 'Cek versi backup terakhir', 'Lakukan pemulihan ke folder sementara', 'Verifikasi file bersama pengguna sebelum menimpa']),
+    'Lain-lain': Object.freeze(['Kumpulkan detail tambahan dari pelapor', 'Tentukan kategori ulang bersama koordinator', 'Jadwalkan pengecekan langsung'])
+  }),
+  questions: Object.freeze({
+    q_lokasi: 'Di ruangan mana keluhan ini terjadi, dan sejak kapan mulai bermasalah?',
+    q_objek: 'Perangkat atau layanan mana yang terdampak: printer, akun, jaringan, atau file?'
+  }),
+  trace: Object.freeze([
+    Object.freeze({ label: 'baca', text: 'keluhan diterima' }),
+    Object.freeze({ label: 'cek', text: 'kelengkapan informasi' }),
+    Object.freeze({ label: 'klasifikasi', text: null }),
+    Object.freeze({ label: 'prioritas', text: null }),
+    Object.freeze({ label: 'tiket', text: 'susun dan terbitkan' })
+  ]),
+  chips: Object.freeze([
+    'Printer lab 2 gak mau nyetak, lampu kuning kedip',
+    'Akun email guru baru belum bisa login',
+    'Wifi di ruang guru putus-nyambung sejak pagi',
+    'File rapor hilang setelah listrik mati'
+  ]),
+  gejalaMax: 160,
+  aiMaxLen: 400,
+  aiTimeout: 12000,
+  s: Object.freeze({
+    greeting: 'Selamat datang. Tulis keluhan IT yang masuk — saya akan menanyakan detail yang kurang, lalu menerbitkan tiket.',
+    hPrioritas: 'Dihitung dari aturan tetap, bukan tebakan model.',
+    hIndikator: 'Chip menyala saat agent mendeteksi kondisi itu.',
+    hJejak: 'Langkah yang dijalankan sebelum tiket terbit.',
+    hTiket: 'Siap copy ke sistem tiket sekolah.',
+    emptyJejak: 'menunggu keluhan…',
+    emptyTiket: 'Belum ada tiket. Kirim satu keluhan untuk melihat hasilnya.',
+    copy: 'Copy tiket', cycle: 'Koreksi kategori', reset: 'Reset demo',
+    tersalin: 'Tersalin', gagal: 'Gagal menyalin',
+    aiOff: 'Mode AI: mati', aiOn: 'Mode AI: aktif', aiFail: 'Mode AI: gagal (pakai aturan tetap)',
+    belum: 'belum ditentukan', lokasiNa: 'lokasi belum disebut',
+    footer: 'Prototipe capstone',
+    alasanNa: 'dampaknya terbatas'
+  })
+});
+
+const $ = (id) => document.getElementById(id);
+const feed = $('feed'), ta = $('ta'), chipsRow = $('chips');
+const meterEl = $('meter'), meterLabel = $('meterLabel'), indBox = $('indicators');
+const traceBox = $('trace'), trows = $('trows'), rail = $('rail');
+const ticketBox = $('ticket'), tbtns = $('tbtns'), copyBtn = $('copyBtn'), cycleBtn = $('cycleBtn');
+const aiToggle = $('aiToggle'), aiForm = $('aiForm'), resetBtn = $('resetBtn'), live = $('live');
+const indEls = [];
+
+let state = 'ASK', asksMade = 0, asked = new Set(), cycleTexts = [];
+let slots = { objek: false, gejala: false, lokasi: false, waktu: false, lokasiText: '' };
+let ticket = null, counter = 0, guard = false, aiMode = false, aiCfg = null;
+let msgs = [], analysisEl = null, analysisIdx = -1;
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function pad3(n) { return (n < 10 ? '00' : n < 100 ? '0' : '') + n; }
+function hm(d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+function readStore() {
+  try { return JSON.parse(localStorage.getItem(SPEC.key)); } catch (e) { return null; }
+}
+function writeStore() {
+  // Brave/Edge "blokir semua cookie" membuat localStorage melempar; demo lanjut di memori.
+  try {
+    localStorage.setItem(SPEC.key, JSON.stringify({ msgs: msgs, ticket: ticket, counter: counter, aiMode: aiMode, ai: aiCfg }));
+  } catch (e) { return; }
+}
+function clearStore() {
+  try { localStorage.removeItem(SPEC.key); } catch (e) { return; }
+}
+
+function updateSlots(text) {
+  ['objek', 'gejala', 'waktu'].forEach(function (k) {
+    if (!slots[k] && SPEC.slots[k].test(text)) slots[k] = true;
+  });
+  if (!slots.lokasi) {
+    const m = text.match(SPEC.slots.lokasi);
+    if (m) { slots.lokasi = true; slots.lokasiText = m[0]; }
+  }
+}
+function titleCase(s) {
+  return s.split(/\s+/).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
+}
+function lokasiLabel() {
+  for (const t of cycleTexts) {
+    const m = t.match(SPEC.slots.lokasi);
+    if (m) return titleCase(m[0]);
+  }
+  return SPEC.s.lokasiNa;
+}
+
+function nextQuestion() {
+  if (!slots.lokasi && !asked.has('q_lokasi')) return 'q_lokasi';
+  if (!slots.objek && !asked.has('q_objek')) return 'q_objek';
+  return null;
+}
+
+function matchCategory(t) {
+  for (const c of SPEC.categories) {
+    if (!c.rx || c.rx.test(t)) return c.label;
+  }
+  return 'Lain-lain';
+}
+function matchPriority(t, ind) {
+  if (SPEC.kritis.test(t)) return 'Kritis';
+  if (SPEC.tinggiInd.some(function (l) { return ind.indexOf(l) >= 0; })) return 'Tinggi';
+  if (SPEC.sedang.test(t)) return 'Sedang';
+  return 'Rendah';
+}
+function litIndicators(t) {
+  return SPEC.indicators.filter(function (i) { return i.rx.test(t); }).map(function (i) { return i.label; });
+}
+function priorityOf(text) {
+  return matchPriority(text.toLowerCase(), litIndicators(text.toLowerCase()));
+}
+function triage(text) {
+  const t = text.toLowerCase();
+  const ind = litIndicators(t);
+  const pr = matchPriority(t, ind);
+  return { kategori: matchCategory(t), indikator: ind, prioritas: pr, sla: SPEC.sla[pr] };
+}
+function buildTicket(text, t) {
+  counter += 1;
+  const d = new Date();
+  const id = 'TKT-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad3(counter);
+  const trimmed = text.trim();
+  return {
+    id: id, kategori: t.kategori, prioritas: t.prioritas, sla: t.sla,
+    lokasi: lokasiLabel(),
+    gejala: trimmed.length > SPEC.gejalaMax ? trimmed.slice(0, SPEC.gejalaMax) + '…' : trimmed,
+    indikator: t.indikator, langkah: SPEC.steps[t.kategori], dibuat: d.toISOString()
+  };
+}
+function formatAnalysis(t) {
+  const alasan = t.indikator.length ? t.indikator.join(', ').toLowerCase() : SPEC.s.alasanNa;
+  return 'Analisis: keluhan ini masuk kategori ' + t.kategori + '. Prioritas ' + t.prioritas + ' karena ' + alasan + '. SLA ' + t.sla + '.';
+}
+
+function addBubble(who, text, aiTag, animate) {
+  const b = el('div', 'bubble ' + who + (animate ? ' in' : ''));
+  if (aiTag) b.appendChild(el('span', 'tag', 'AI'));
+  b.appendChild(el('span', 'btext', text));
+  feed.appendChild(b);
+  feed.scrollTop = feed.scrollHeight;
+  return b;
+}
+function pushMsg(who, text) {
+  msgs.push({ who: who, text: text });
+  const b = addBubble(who, text, false, true);
+  writeStore();
+  return b;
+}
+function bubbleKind(text) {
+  if (text === SPEC.s.greeting) return 'greeting';
+  if (text === SPEC.questions.q_lokasi || text === SPEC.questions.q_objek) return 'question';
+  if (text.indexOf('Analisis: keluhan ini masuk kategori') === 0) return 'analysis';
+  if (text.indexOf('Kategori diubah manual menjadi') === 0) return 'audit';
+  return 'ai';
+}
+
+function renderMeter(pr) {
+  const level = pr ? SPEC.meterLevel[pr] : 0;
+  const blocks = meterEl.querySelectorAll('.block');
+  for (let i = 0; i < blocks.length; i++) blocks[i].classList.toggle('on', i < level);
+  meterEl.setAttribute('aria-label', 'Prioritas: ' + (pr || SPEC.s.belum));
+  meterLabel.textContent = pr || SPEC.s.belum;
+}
+function renderIndicators(active) {
+  for (let i = 0; i < indEls.length; i++) {
+    indEls[i].classList.toggle('on', active.indexOf(SPEC.indicators[i].label) >= 0);
+  }
+}
+function traceClear() {
+  while (trows.childNodes.length > 1) trows.removeChild(trows.lastChild);
+  rail.style.height = '0px';
+}
+function traceReset() {
+  traceClear();
+  trows.appendChild(el('div', 'trace-empty', SPEC.s.emptyJejak));
+}
+function traceRow(step, value, stamp) {
+  const r = el('div', 'trow');
+  r.appendChild(el('span', 'thm', stamp));
+  r.appendChild(el('span', 'tlab', step.label));
+  r.appendChild(el('span', 'tsep', '·'));
+  r.appendChild(el('span', 'tval', step.text === null ? value : step.text));
+  trows.appendChild(r);
+  traceBox.scrollTop = traceBox.scrollHeight;
+  rail.style.height = (trows.offsetTop + r.offsetTop + r.offsetHeight) + 'px';
+}
+function renderTraceStatic(tk) {
+  traceClear();
+  const stamp = hm(new Date(tk.dibuat));
+  SPEC.trace.forEach(function (step) {
+    const value = step.label === 'klasifikasi' ? tk.kategori : step.label === 'prioritas' ? tk.prioritas : '';
+    traceRow(step, value, stamp);
+  });
+}
+function fieldRow(label, value) {
+  const r = el('div', 'trow2');
+  r.appendChild(el('div', 'tlabel', label));
+  r.appendChild(el('div', 'tvalue' + (label === 'Gejala' ? ' tgejala' : ''), value));
+  return r;
+}
+function renderTicket(tk) {
+  ticketBox.classList.remove('dim');
+  while (ticketBox.childNodes.length > 1) ticketBox.removeChild(ticketBox.lastChild);
+  tbtns.hidden = !tk;
+  if (!tk) {
+    ticketBox.appendChild(el('div', 'empty', SPEC.s.emptyTiket));
+    return;
+  }
+  ticketBox.appendChild(el('div', 'tid', tk.id));
+  ticketBox.appendChild(fieldRow('Prioritas', tk.prioritas));
+  ticketBox.appendChild(fieldRow('SLA', tk.sla));
+  ticketBox.appendChild(fieldRow('Lokasi', tk.lokasi));
+  ticketBox.appendChild(fieldRow('Gejala', tk.gejala));
+  const box = el('div');
+  box.appendChild(el('div', 'tlabel', 'Langkah'));
+  const ol = el('ol', 'steps');
+  tk.langkah.forEach(function (s) { ol.appendChild(el('li', '', s)); });
+  box.appendChild(ol);
+  ticketBox.appendChild(box);
+}
+
+function resetCycle() {
+  state = 'ASK';
+  asksMade = 0;
+  asked = new Set();
+  cycleTexts = [];
+  slots = { objek: false, gejala: false, lokasi: false, waktu: false, lokasiText: '' };
+  traceReset();
+}
+function handleSubmit() {
+  const raw = ta.value;
+  if (!raw.trim() || guard) return;
+  ta.value = '';
+  if (state === 'DONE') resetCycle();
+  pushMsg('user', raw);
+  updateSlots(raw);
+  cycleTexts.push(raw);
+  // Aturan FIX: keluhan mendesak (Kritis) tidak boleh ditahan pertanyaan klarifikasi.
+  if (priorityOf(cycleTexts[0]) === 'Kritis') {
+    runTriage();
+    return;
+  }
+  const qid = state === 'ASK' && asksMade < 2 ? nextQuestion() : null;
+  if (qid) {
+    asked.add(qid);
+    asksMade += 1;
+    pushMsg('agent', SPEC.questions[qid]);
+    return;
+  }
+  runTriage();
+}
+function runTriage() {
+  // Triase hanya membaca pesan pertama siklus; jawaban wawancara mengisi slot,
+  // tidak pernah mengubah klasifikasi (menjaga E2 tetap deterministik).
+  const t = triage(cycleTexts[0]);
+  guard = true;
+  ticketBox.classList.add('dim');
+  traceClear();
+  SPEC.trace.forEach(function (step, i) {
+    setTimeout(function () { landTrace(step, i, t); }, i * 320);
+  });
+}
+function landTrace(step, i, t) {
+  const value = step.label === 'klasifikasi' ? t.kategori : step.label === 'prioritas' ? t.prioritas : '';
+  traceRow(step, value, hm(new Date()));
+  if (i === 2) renderIndicators(t.indikator);
+  if (i === 3) renderMeter(t.prioritas);
+  if (i === 4) finalizeTicket(t);
+}
+function finalizeTicket(t) {
+  ticket = buildTicket(cycleTexts[0], t);
+  analysisEl = pushMsg('agent', formatAnalysis(t));
+  analysisIdx = msgs.length - 1;
+  renderTicket(ticket);
+  state = 'DONE';
+  guard = false;
+  writeStore();
+  if (aiMode && aiCfg && aiCfg.url && aiCfg.flowId) requestAnalysis(ticket);
+}
+function cycleCategory() {
+  if (!ticket || guard) return;
+  const order = SPEC.categories.map(function (c) { return c.label; });
+  ticket.kategori = order[(order.indexOf(ticket.kategori) + 1) % order.length];
+  ticket.langkah = SPEC.steps[ticket.kategori];
+  pushMsg('agent', 'Kategori diubah manual menjadi "' + ticket.kategori + '". Perubahan tercatat pada jejak audit.');
+  renderTicket(ticket);
+  writeStore();
+}
+
+function ticketText(tk) {
+  const lines = [tk.id, 'Prioritas: ' + tk.prioritas, 'SLA: ' + tk.sla, 'Lokasi: ' + tk.lokasi, 'Gejala: ' + tk.gejala, 'Langkah:'];
+  tk.langkah.forEach(function (s, i) { lines.push((i + 1) + '. ' + s); });
+  return lines.join('\n');
+}
+function legacyCopy(text) {
+  const box = el('textarea');
+  box.value = text;
+  box.className = 'sr-only';
+  document.body.appendChild(box);
+  box.select();
+  const ok = document.execCommand('copy');
+  document.body.removeChild(box);
+  return ok;
+}
+function copyTicket() {
+  if (!ticket) return;
+  const text = ticketText(ticket);
+  const job = (navigator.clipboard && navigator.clipboard.writeText)
+    ? navigator.clipboard.writeText(text)
+    : new Promise(function (res) { res(legacyCopy(text)); });
+  job.then(function () { flashCopy(true); }, function () { flashCopy(false); });
+}
+function flashCopy(ok) {
+  copyBtn.textContent = ok ? SPEC.s.tersalin : SPEC.s.gagal;
+  live.textContent = copyBtn.textContent;
+  setTimeout(function () { copyBtn.textContent = SPEC.s.copy; }, 1200);
+}
+
+function renderAiToggle() {
+  aiToggle.textContent = aiMode ? SPEC.s.aiOn : SPEC.s.aiOff;
+}
+function toggleAI() {
+  if (aiMode) { aiMode = false; }
+  else if (aiCfg) { aiMode = true; }
+  else { aiForm.hidden = false; return; }
+  renderAiToggle();
+  writeStore();
+}
+function saveAiCfg(ev) {
+  ev.preventDefault();
+  const url = $('aiUrl').value.trim(), flowId = $('aiFlow').value.trim();
+  if (!url || !flowId) return;
+  aiCfg = { url: url, flowId: flowId };
+  aiMode = true;
+  aiForm.hidden = true;
+  renderAiToggle();
+  writeStore();
+}
+function findMsg(node) {
+  if (!node || typeof node !== 'object') return null;
+  if (node.message && typeof node.message.text === 'string') return node.message.text;
+  const keys = Object.keys(node);
+  for (let i = 0; i < keys.length; i++) {
+    const found = findMsg(node[keys[i]]);
+    if (found) return found;
+  }
+  return null;
+}
+function pickSentence(d) {
+  let s = null;
+  try { s = d.outputs[0].outputs[0].results.message.text; } catch (e) { s = null; }
+  if (!s) s = findMsg(d);
+  return s && String(s).trim() ? String(s).trim().slice(0, SPEC.aiMaxLen) : null;
+}
+function requestAnalysis(tk) {
+  const ctrl = new AbortController();
+  const kill = setTimeout(function () { ctrl.abort(); }, SPEC.aiTimeout);
+  const body = JSON.stringify({
+    input_value: 'Keluhan: ' + tk.gejala + '. Kategori: ' + tk.kategori + '. Prioritas: ' + tk.prioritas + '. SLA: ' + tk.sla + '.',
+    input_type: 'chat',
+    output_type: 'chat'
+  });
+  fetch(aiCfg.url.replace(/\/+$/, '') + '/api/v1/run/' + aiCfg.flowId + '?stream=false', {
+    method: 'POST', signal: ctrl.signal,
+    headers: { 'Content-Type': 'application/json' },
+    body: body
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      clearTimeout(kill);
+      const s = pickSentence(d);
+      if (s) insertAI(s); else flashAiFail();
+    })
+    .catch(function () { clearTimeout(kill); flashAiFail(); });
+}
+function insertAI(sentence) {
+  const b = addBubble('agent', sentence, true, true);
+  if (analysisEl && analysisEl.parentNode) feed.insertBefore(b, analysisEl);
+  msgs.splice(analysisIdx, 0, { who: 'agent', text: sentence });
+  writeStore();
+}
+function flashAiFail() {
+  aiToggle.textContent = SPEC.s.aiFail;
+  setTimeout(renderAiToggle, 3000);
+}
+
+function rebuildCycle() {
+  let start = 0;
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    const m = msgs[i];
+    if (m.who === 'agent' && m.text.indexOf('Analisis: keluhan ini masuk kategori') === 0) { start = i + 1; break; }
+  }
+  for (let i = start; i < msgs.length; i++) {
+    const m = msgs[i];
+    if (m.who === 'user') { cycleTexts.push(m.text); updateSlots(m.text); }
+    else if (bubbleKind(m.text) === 'question') {
+      asked.add(m.text === SPEC.questions.q_lokasi ? 'q_lokasi' : 'q_objek');
+      asksMade += 1;
+    }
+  }
+}
+function restore() {
+  const data = readStore();
+  if (!data) {
+    msgs.push({ who: 'agent', text: SPEC.s.greeting });
+    addBubble('agent', SPEC.s.greeting, false, false);
+    renderTicket(null);
+    renderMeter(null);
+    renderIndicators([]);
+    traceReset();
+    renderAiToggle();
+    writeStore();
+    return;
+  }
+  msgs = Array.isArray(data.msgs) ? data.msgs : [];
+  counter = data.counter || 0;
+  aiMode = !!data.aiMode;
+  aiCfg = data.ai || null;
+  ticket = data.ticket || null;
+  msgs.forEach(function (m) {
+    addBubble(m.who, m.text, m.who === 'agent' && bubbleKind(m.text) === 'ai', false);
+  });
+  if (ticket) {
+    state = 'DONE';
+    renderTicket(ticket);
+    renderMeter(ticket.prioritas);
+    renderIndicators(ticket.indikator);
+    renderTraceStatic(ticket);
+  } else {
+    renderTicket(null);
+    renderMeter(null);
+    renderIndicators([]);
+    traceReset();
+    rebuildCycle();
+  }
+  renderAiToggle();
+  feed.scrollTop = feed.scrollHeight;
+}
+
+SPEC.chips.forEach(function (text) {
+  const c = el('button', 'chip', text);
+  c.type = 'button';
+  c.setAttribute('aria-pressed', 'false');
+  c.addEventListener('click', function () {
+    if (guard) return;
+    if (!c.classList.contains('used')) {
+      c.classList.add('used');
+      c.setAttribute('aria-pressed', 'true');
+    }
+    ta.value = text;
+    handleSubmit();
+  });
+  chipsRow.appendChild(c);
+});
+SPEC.indicators.forEach(function (i) {
+  const n = el('span', 'ichip', i.label);
+  indBox.appendChild(n);
+  indEls.push(n);
+});
+
+ta.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    handleSubmit();
+  } else if (e.key === 'Escape') {
+    ta.value = '';
+  }
+});
+$('send').addEventListener('click', handleSubmit);
+copyBtn.addEventListener('click', copyTicket);
+cycleBtn.addEventListener('click', cycleCategory);
+resetBtn.addEventListener('click', function () {
+  clearStore();
+  location.reload();
+});
+aiToggle.addEventListener('click', toggleAI);
+aiForm.addEventListener('submit', saveAiCfg);
+$('aiCancel').addEventListener('click', function () { aiForm.hidden = true; });
+
+restore();
+})();
+</script>
+</body>
+</html>

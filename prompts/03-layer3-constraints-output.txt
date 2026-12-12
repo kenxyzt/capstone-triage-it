@@ -1,0 +1,115 @@
+=========================================================
+A. FILE & CODE CONSTRAINTS
+=========================================================
+- ONE file: index.html with inline <style> and one inline <script>. No CDN, no fonts, no images,
+  no build step, works offline by double-clicking.
+- Target 28-48 KB. Hard limit 60 KB. If you approach 55 KB, stop adding features and report it.
+- Vanilla JS only: one IIFE, 'use strict', no globals, no eval, no new Function, no fetch unless
+  Mode AI is ON, no console.log in the final file.
+- Never inject user text with innerHTML: build nodes with createElement + textContent.
+- Functions <= 40 lines. Constants (SLA map, step arrays, regexes, strings) declared once at the top
+  in a frozen object: const SPEC = Object.freeze({...}).
+
+=========================================================
+B. DESIGN TOKENS (exact)
+=========================================================
+--bg #0b0d10        --panel #12151a     --panel-alt #171b21  --line #232830
+--text #e8eaed      --muted #8b93a1     --accent #f0a92b
+--ok #3fb950        --warn #f0a92b      --high #f2762b      --critical #ff3b30
+Fonts: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif
+       ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
+Spacing scale: 4 8 12 16 20 px only. Radius: panels 8px, inputs 9px, chips 999px.
+Borders: 1px solid #232830 everywhere. Shadows: none.
+Severity meter: 4 equal blocks, height 8px, gap 6px, radius 2px, inactive opacity .55,
+active colors ok / warn / high / critical in that order.
+Forbidden: gradients, glassmorphism, emoji, icon fonts, illustrations, dark blue on black.
+Hover: background #222933 for buttons. Active: translateY(1px). Focus: outline 2px #2f6feb,
+outline-offset 2px, :focus-visible only.
+
+=========================================================
+C. ACCESSIBILITY
+=========================================================
+- <html lang="id">, <title>Triage Keluhan IT</title>, one <h1> in the header.
+- Chat log: role="log" aria-live="polite" aria-relevant="additions".
+- Textarea: aria-label="Keluhan" + <label class="sr-only">. Send button: aria-label="Kirim".
+- Severity meter: role="img" with aria-label "Prioritas: {prioritas|belum ditentukan}".
+- Chips: real <button> with aria-pressed reflecting used state.
+- All interactive elements reachable by Tab in visual order; Esc clears the textarea.
+- Contrast >= 4.5:1 for text, >= 3:1 for the meter blocks against #0b0d10.
+
+=========================================================
+D. EDGE CASES (must not throw, must not freeze)
+=========================================================
+1. Empty / whitespace submit        -> ignored silently, textarea keeps focus.
+2. Text > 500 chars                 -> accepted; gejala truncated to 160 + "…".
+3. Only emoji / punctuation         -> treated as Lain-lain after questions.
+4. Reload mid-cycle                 -> messages, last ticket, counter and aiMode restored.
+5. "Koreksi kategori" with no ticket -> button not rendered at all.
+6. Category cycle reaches end        -> wraps to Perangkat Cetak; audit bubble each time.
+7. Clipboard unavailable             -> fallback: temporary textarea + execCommand("copy");
+                                        if that fails, show "Gagal menyalin" for 1.2s.
+8. Very long ticket steps            -> ticket card scrolls internally, never expands the page.
+9. Rapid repeated submits            -> ignore submits while a trace animation is running
+                                        (guard flag), so tickets never double-issue.
+10. Window resized across 900px      -> layout switches without losing state or scroll position.
+
+=========================================================
+E. MODE AI (optional, off by default)
+=========================================================
+UI: footer link "Mode AI: mati/aktif". Clicking toggles; when switching on for the first time,
+prompt inline (not alert/prompt()) for base URL + API key + model name in a small inline form
+inside the footer strip; store in localStorage under the same key in field "ai".
+When ON and configured, after rules produce the ticket, call:
+  POST {baseURL}/chat/completions
+  headers: Content-Type: application/json, Authorization: Bearer {key}
+  body: { model, messages: [ {role:"system", content:"Kamu analis helpdesk IT sekolah. Balas maksimal 2 kalimat, Bahasa Indonesia, tanpa emoji."},
+                              {role:"user", content: "Keluhan: "+gejala+". Kategori: "+kategori+". Prioritas: "+prioritas+"."} ],
+          max_tokens: 120, temperature: 0.2 }
+Response: prepend one extra agent bubble tagged "AI" with the returned sentence.
+Failure/timeout (4s) -> silently fall back to rule-based text only, and set footer text
+"Mode AI: gagal (pakai aturan tetap)" for 3s. Never block the ticket on this call.
+Security note in README: the key lives in localStorage; acceptable for a local demo, not production.
+
+=========================================================
+F. ACCEPTANCE TESTS (run them, then report PASS/FAIL per line)
+=========================================================
+T1 Load page offline. Expect: greeting bubble, 4 chips, 4 empty states, meter empty, no errors.
+T2 Click chip 1 (Printer lab 2 ...). Expect: no clarifying question, kategori "Perangkat Cetak",
+   prioritas "Tinggi", SLA "3 jam kerja", trace 5 lines, indikator contains "Dampak luas" and
+   "Perlu kunjungan fisik", ticket id matches ^TKT-\d{8}-001$ on a fresh profile.
+T3 Click chip 2 (Akun email ...). Expect: exactly one clarifying question about ruangan; after
+   answering "ruang guru", kategori "Akun & Akses", prioritas "Tinggi", indikator "Butuh akses admin".
+T4 Type "ujian sebentar lagi tapi wifi mati semua". Expect: prioritas "Kritis", SLA "30 menit".
+T5 Type "halo". Expect: two questions max, then kategori "Lain-lain", prioritas "Rendah", SLA "2 hari kerja".
+T6 Click "Koreksi kategori" twice on the last ticket. Expect: category advances 2 steps, 2 audit
+   bubbles, step list changes to the new category, priority and SLA unchanged.
+T7 Reload. Expect: chat + last ticket restored, next ticket id continues the counter (002, not 001).
+T8 Click "Reset demo". Expect: chat cleared, empty states back, counter reset.
+T9 Open DevTools console: zero errors, zero logs, zero network requests while Mode AI is off.
+T10 Resize to 380px width: single column, no horizontal scrollbar, all panels readable.
+
+=========================================================
+## G. DELIVERABLE — BUILD IN THREE PASSES (wajib, jangan sekali tulis)
+
+Jangan pernah menulis seluruh index.html dalam satu tool call. Tulis bertahap:
+
+PASS 1 — Struktur & CSS
+  Tulis ./index.html berisi: <!DOCTYPE>, <head> dengan seluruh <style> (design token bagian B),
+  dan <body> dengan struktur dua kolom + semua panel + elemen kosong (tanpa data).
+  Tanpa <script> dulu. Setelah selesai, balas: "PASS 1 done".
+PASS 2 — Logika
+  Tambahkan <script> berisi: const SPEC (SLA, steps, regex, strings), state machine (bagian 1),
+  slot extraction, triage, ticket render, trace, persistence. Pakai edit/write tool.
+  Setelah selesai, balas: "PASS 2 done".
+PASS 3 — Interaksi, edge case, Mode AI
+  Tambahkan: chips, copy feedback, koreksi kategori, reset, 10 edge case bagian D, Mode AI bagian E.
+  Setelah selesai, balas: "PASS 3 done".
+
+Setelah PASS 3: jalankan checklist T1–T10 dan balas persis 4 hal:
+1. absolute path
+2. byte size
+3. T1–T10 PASS/FAIL, satu alasan singkat per FAIL
+4. tiga kalimat: apa yang harus diklik reviewer pertama kali
+
+Kalau satu pass terasa terlalu besar (lebih dari ~250 baris kode), pecah lagi jadi pass 1a/1b dan
+sebutkan di balasan. Jangan pernah menempel isi file di chat.

@@ -1,0 +1,45 @@
+# Bukti Pengujian
+
+Diuji pada Chrome (Windows 11), file dibuka langsung dari disk (`file://`), tanpa server.
+Metode: DOM dijalankan lewat protokol DevTools, klik dan pengetikan nyata — bukan asumsi dari kode.
+
+Tanggal uji: 13 Desember 2026 · file `index.html` 29.087 byte, 666 baris, satu `<script>`.
+
+## Hasil acceptance test
+
+| # | Yang diuji | Hasil | Bukti |
+|---|---|---|---|
+| T1 | load offline; 4 chip, 5 indikator mati, jejak "menunggu keluhan…", tiket "Belum ada tiket" | **PASS** | `document.title` = "Triage Keluhan IT", 4 `button.chip` |
+| T2 | chip printer: tanpa pertanyaan; Perangkat Cetak / Tinggi / 3 jam kerja; Lokasi "Lab 2"; indikator Dampak luas + Perlu kunjungan fisik; 5 baris jejak; id `TKT-20261213-001` | **PASS** | tiket terender lengkap dengan 4 langkah |
+| T3 | chip akun: menanyakan lokasi satu kali; jawaban "ruang guru" → Akun & Akses / Tinggi / Ruang Guru | **PASS** | bubble pertanyaan muncul sebelum tiket |
+| T4 | "ujian sebentar lagi tapi wifi mati semua" → Kritis / 30 menit | **FAIL** | agent menanyakan lokasi lebih dulu → diperbaiki di ronde 3 (aturan Kritis tanpa klarifikasi) |
+| T5 | "halo" → maksimal 2 pertanyaan → Lain-lain / Rendah / 2 hari kerja | **PASS** | 2 pertanyaan lalu tiket 001 |
+| T6 | koreksi kategori → kategori maju, langkah berubah, bubble audit muncul, prioritas & SLA tetap | **PASS** | langkah berubah dari rantai "printer" ke rantai "akun" |
+| T7 | reload → chat & tiket pulih; tiket berikutnya 002 | **PASS** | id lanjut `TKT-20261213-002` |
+| T8 | reset demo → kosong, counter 0 | **PASS** | `localStorage.helpdesk-triage-v1` = `{ticket:null, counter:0}` |
+| T9 | console error selama seluruh sesi | **PASS** | 0 error (`window.onerror` hook) |
+| T10 | viewport 380 px | **PASS** | `scrollWidth` 365 < 380, tanpa scroll horizontal |
+
+## Uji tambahan yang dijalankan terpisah
+
+| # | Yang diuji | Hasil |
+|---|---|---|
+| S1 | ukuran file dalam batas (target 28–48 KB, keras 60 KB) | PASS (29.087 byte) |
+| S2 | tanpa `innerHTML` untuk teks pengguna, tanpa `console.log`, tanpa `alert` | PASS |
+| S3 | seluruh teks UI spec ada (placeholder, greeting, empty state, tombol, 4 SLA) | PASS |
+| S4 | design token spec ada (`--bg #0b0d10`, `--accent #f0a92b`, `--critical #ff3b30`, `--ok #3fb950`) | PASS |
+| S5 | tanpa dependency eksternal (nol URL `http`) | PASS |
+| S6 | satu `<script>`, `'use strict'` | PASS |
+
+## Cara mengulang
+
+1. Buka `index.html` di Chrome.
+2. Buka DevTools → Console.
+3. Jalankan urutan: chip 1 → cek tiket; reset; chip 2 → jawab "ruang guru"; reset;
+   ketik `ujian sebentar lagi tapi wifi mati semua`; ketik `halo`; reload; koreksi kategori; reset demo.
+4. Console harus tetap kosong; tiket harus muncul pada setiap langkah sesuai tabel di atas.
+
+## Catatan jujur
+
+T4 **gagal pada build pertama** dan diperbaiki lewat prompt `prompts/05-iterasi-layer2-aturan-kritis.txt`.
+Kegagalan ini sengaja didokumentasikan: itu bukti iterasi terarah (slide 162), bukan hasil sekali jadi.

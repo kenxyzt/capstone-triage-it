@@ -1,0 +1,169 @@
+=========================================================
+1. STATE MACHINE (implement exactly; two states, one ticket slot)
+=========================================================
+
+State "ASK"  : at most 2 clarifying questions may be asked.
+State "DONE" : a ticket exists for the current complaint.
+
+Transitions (event -> action -> next state):
+
+onSubmit(text)
+  | text is empty/whitespace            -> ignore (no bubble, no state change)
+  | state ASK, asksMade < 2, a slot missing -> append ONE question bubble, asksMade++
+  |                                            stay in ASK
+  | otherwise                              -> run TRIAGE, append analysis bubble,
+                                              create ticket, render, state = DONE
+
+onNewComplaint (any submit while DONE)
+  | close current ticket (keep it in history), reset asksMade/slots/trace,
+    start a new cycle in ASK, then evaluate this new text as onSubmit above
+
+onCycleCategory (button "Koreksi kategori")
+  | ticket exists        -> next category in order, regenerate steps, re-render,
+                            append audit bubble, keep priority/SLA unchanged
+  | ticket does not exist -> button is hidden (never rendered)
+
+onReset -> clear localStorage, reload page.
+
+Rules:
+- Never ask the same question twice (compare question id, not text).
+- slots is per-complaint; cleared on every onNewComplaint.
+- asksMade never exceeds 2 in one complaint cycle.
+
+=========================================================
+2. SLOT EXTRACTION (case-insensitive, applied to the raw text)
+=========================================================
+
+objek : /\b(printer|cetak|print|akun|login|wifi|jaringan|internet|file|proyektor|komputer|laptop|password|sandi)\b/
+gejala: /\b(gak|ga|tidak|error|putus|hilang|kedip|mati|lemot|nyangkut|gagal)\b/
+lokasi: /\b(lab\s?\d|ruang guru|aula|perpustakaan|kelas\s?\d+|tu|kantor)\b/
+waktu : /\b(sejak|pagi|tadi|kemarin|baru|hari ini|barusan)\b/
+
+If lokasi missing  -> question q_lokasi = "Di ruangan mana keluhan ini terjadi, dan sejak kapan mulai bermasalah?"
+If objek  missing  -> question q_objek  = "Perangkat atau layanan mana yang terdampak: printer, akun, jaringan, atau file?"
+Priority of asking: q_lokasi first, then q_objek.
+
+=========================================================
+3. TRIAGE (deterministic, in this exact order)
+=========================================================
+
+step A — category (first match wins):
+  Perangkat Cetak : printer, cetak, print, tinta, toner, scanner
+  Akun & Akses    : akun, login, password, sandi, email, akses
+  Jaringan        : wifi, jaringan, internet, lan, koneksi, putus
+  Data & Backup   : file, hilang, rapor, data, backup, terhapus
+  otherwise       : Lain-lain
+
+step B — indicators (each chip true/false):
+  Dampak luas           : /(lab|aula|ruang guru|seluruh|semua)/
+  Butuh akses admin     : /(admin|server|akun|password|sandi)/
+  Data berisiko         : /(rapor|nilai|file|data|backup|hilang)/
+  Ada tenggat           : /(ujian|asesmen|besok|sekarang|segera)/
+  Perlu kunjungan fisik : /(printer|cetak|proyektor|kabel|perangkat)/
+
+step C — priority (first match wins):
+  1 Kritis  if /(ujian|asesmen)/
+  2 Tinggi  if Dampak luas || Butuh akses admin || Ada tenggat
+  3 Sedang  if /(gak bisa|tidak bisa|mati|error|putus|gagal)/
+  4 Rendah  otherwise
+
+step D — SLA (verbatim): Rendah "2 hari kerja" | Sedang "8 jam kerja" | Tinggi "3 jam kerja" | Kritis "30 menit"
+
+step E — lokasi label: first match of step-2 lokasi regex, title-cased; else "lokasi belum disebut".
+
+step F — ticket object:
+  { id, kategori, prioritas, sla, lokasi, gejala, indikator: string[], langkah: string[], dibuat: ISO8601 }
+  id = "TKT-" + YYYYMMDD + "-" + counter(3 digits). counter stored in localStorage, never reset by reload.
+  gejala = complaint text trimmed, truncated to 160 chars + "…" when longer.
+
+=========================================================
+4. TROUBLESHOOTING STEPS (exact arrays, max 4, imperative Indonesian)
+=========================================================
+Perangkat Cetak : ["Cek antrean cetak di komputer pengirim","Matikan printer, cabut daya 30 detik, nyalakan ulang","Cek tinta/toner dan tumpukan kertas","Eskalasi ke vendor dengan nomor tiket bila tetap gagal"]
+Akun & Akses    : ["Pastikan akun terdaftar di direktori sekolah","Reset kata sandi lewat panel admin","Minta pengguna login ulang dan uji satu email","Catat perubahan pada log akses"]
+Jaringan        : ["Cek status lampu access point di ruang terkait","Uji koneksi dari perangkat lain di ruang yang sama","Restart access point / switch port terkait","Jika meluas, eskalasi ke ISP dengan nomor tiket"]
+Data & Backup   : ["Hentikan penulisan data pada perangkat terkait","Cek versi backup terakhir","Lakukan pemulihan ke folder sementara","Verifikasi file bersama pengguna sebelum menimpa"]
+Lain-lain       : ["Kumpulkan detail tambahan dari pelapor","Tentukan kategori ulang bersama koordinator","Jadwalkan pengecekan langsung"]
+
+=========================================================
+5. AGENT TRACE (panel "Jejak Agent")
+=========================================================
+Five lines, appended one by one, 320ms apart, each with HH:MM (24h, local) in muted monospace:
+  baca        · keluhan diterima
+  cek         · kelengkapan informasi
+  klasifikasi · {kategori}
+  prioritas   · {prioritas}
+  tiket       · susun dan terbitkan
+Rules: trace resets on every new complaint; during a run, previous ticket stays visible but dimmed
+to 40% opacity; when done, the new ticket replaces it and opacity returns to 100%.
+
+=========================================================
+6. LAYOUT (desktop >= 900px)
+=========================================================
+Grid: minmax(0, 1.4fr) | minmax(340px, .9fr). Page height 100vh, no body scroll; panels scroll inside.
+Left column  : header bar (36px), chat feed (flex:1, overflow-y auto), chips row (one line, wrap),
+               composer (56px, textarea + send button 44px square).
+Right column : card "Prioritas" (auto), card "Indikator" (auto), card "Jejak Agent" (fixed 148px),
+               card "Tiket" (fixed 232px, internal scroll), footer strip (auto, margin-top auto).
+Card: padding 16px 20px, border-bottom 1px #232830. Right column has a 1px left border.
+< 900px: single column; right cards stack under the chat; page height auto; body scroll allowed.
+
+=========================================================
+7. TYPE SCALE
+=========================================================
+UI base 14px/1.55. Header title 13px/600 letter-spacing .2px. Card heading 11px/600 uppercase
+letter-spacing .9px. Helper line 12px muted. Chat bubble 14px. Ticket labels 12px muted,
+ticket values 14px. Trace 11.5px monospace. Ticket ID 12px monospace. Meter labels 11px.
+
+=========================================================
+8. EXACT UI STRINGS (verbatim — do not paraphrase, do not add emoji)
+=========================================================
+Header title        : Triage Keluhan IT
+Header subtitle     : demo capstone · tanpa jaringan
+Textarea placeholder: Tulis keluhan… (Enter kirim, Shift+Enter baris baru)
+Greeting bubble     : Selamat datang. Tulis keluhan IT yang masuk — saya akan menanyakan detail yang kurang, lalu menerbitkan tiket.
+Prioritas helper    : Dihitung dari aturan tetap, bukan tebakan model.
+Indikator helper    : Chip menyala saat agent mendeteksi kondisi itu.
+Jejak helper        : Langkah yang dijalankan sebelum tiket terbit.
+Tiket helper        : Siap copy ke sistem tiket sekolah.
+Empty Jejak         : menunggu keluhan…
+Empty Tiket         : Belum ada tiket. Kirim satu keluhan untuk melihat hasilnya.
+Ticket labels       : Prioritas, SLA, Lokasi, Gejala, Langkah
+Buttons             : Copy tiket | Koreksi kategori | Reset demo
+Footer left         : Prototipe capstone
+Analysis bubble     : Analisis: keluhan ini masuk kategori {kategori}. Prioritas {prioritas} karena {alasan}. SLA {sla}.
+                      {alasan} = lit indicators joined ", " lowercased, else "dampaknya terbatas"
+Audit bubble        : Kategori diubah manual menjadi "{kategori}". Perubahan tercatat pada jejak audit.
+Copy feedback       : Tombol berubah menjadi "Tersalin" selama 1.2s, lalu kembali "Copy tiket".
+
+Chips (exact, in this order):
+  Printer lab 2 gak mau nyetak, lampu kuning kedip
+  Akun email guru baru belum bisa login
+  Wifi di ruang guru putus-nyambung sejak pagi
+  File rapor hilang setelah listrik mati
+Chip behaviour: click = submit that text; chips stay visible but get 55% opacity after first use.
+
+=========================================================
+9. PERSISTENCE
+=========================================================
+localStorage key "helpdesk-triage-v1" holding:
+{ msgs:[{who,text}], ticket: {...} | null, counter:int, aiMode:bool }
+Restore on load (msgs + last ticket + counter + aiMode). "Reset demo" deletes the key and reloads.
+
+=========================================================
+10. WORKED EXAMPLES (must hold; use as fixtures)
+=========================================================
+E1 "Printer lab 2 gak mau nyetak, lampu kuning kedip"
+   -> slots: objek yes, lokasi "lab 2", gejala yes. No question needed.
+   -> kategori Perangkat Cetak, indikator [Dampak luas, Perlu kunjungan fisik],
+      prioritas Tinggi, SLA "3 jam kerja", id TKT-<today>-001.
+E2 "Akun email guru baru belum bisa login"
+   -> lokasi missing -> ask q_lokasi once. After user says "ruang guru":
+      kategori Akun & Akses, indikator [Butuh akses admin], prioritas Tinggi, SLA "3 jam kerja".
+E3 "ujian sebentar lagi tapi wifi mati semua"
+   -> kategori Jaringan, indikator [Dampak luas, Ada tenggat], prioritas Kritis, SLA "30 menit".
+E4 "halo"                                    -> ask q_lokasi, then q_objek, then
+      kategori Lain-lain, prioritas Rendah, SLA "2 hari kerja".
+E5 "wifi lemot"                              -> lokasi missing -> asks q_lokasi; after "kelas 9"
+   kategori Jaringan, indikator [], prioritas Sedang (matches "putus"? no -> Sedang via "mati"? no ->
+   check rule 3 regex: none -> Rendah. NOTE: keep the rule, so E5 = Rendah, SLA "2 hari kerja").

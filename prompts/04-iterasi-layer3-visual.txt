@@ -1,0 +1,19 @@
+Revise Layer 3 only. Everything in Layer 2 stays byte-identical: state machine, slot regexes,
+category keywords, indicator rules, priority order, SLA map, step arrays, UI strings, storage key.
+
+Apply these six changes:
+1) Severity meter: animate the fill width over 200ms when priority changes; the active block uses
+   its severity color, inactive blocks stay at .55 opacity. No layout shift when it fills.
+2) Jejak Agent: 320ms stagger between lines, and a 2px left border on the trace panel that grows
+   downward as each line lands (use a wrapper div height transition, not a pseudo element reset).
+3) Ticket id: enforce ^TKT-\d{8}-\d{3}$; counter persists; when a ticket is restored from
+   localStorage the counter must continue, never restart at 001.
+4) Fixed heights: .trace { height:148px } and .ticket { height:232px } with internal overflow-y auto
+   and a subtle 1px top fade so overflow is discoverable. Right column must not jump.
+5) New chat bubbles: 120ms opacity 0->1 and translateY(2px)->0. Respect prefers-reduced-motion
+   (skip animation when set).
+6) Copy feedback: button text becomes "Tersalin" for 1.2s then returns to "Copy tiket"; on failure
+   "Gagal menyalin" for 1.2s. aria-live="polite" region announces the result.
+
+Rewrite ./index.html with these changes only. Do not paste the file in chat.
+Reply with the path, the byte size, and a 6-line list of exactly what changed.

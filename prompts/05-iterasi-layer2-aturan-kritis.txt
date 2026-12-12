@@ -1,0 +1,27 @@
+FIX ROUND — satu aturan saja. Jangan ubah apa pun selain yang disebut di bawah.
+
+Masalah: keluhan "ujian sebentar lagi tapi wifi mati semua" seharusnya langsung menjadi tiket
+Kritis (SLA 30 menit), tetapi aplikasi menanyakan lokasi lebih dulu sehingga tiket Kritis tidak
+terbit.
+
+Aturan baru yang harus diterapkan, di dalam onSubmit SEBELUM pengecekan slot/pertanyaan:
+
+  Hitung prioritas lebih dulu (aturan prioritas yang sudah ada).
+  Jika prioritas === "Kritis", JANGAN ajukan pertanyaan klarifikasi apa pun —
+  langsung jalankan triage, terbitkan tiket, dan tampilkan analisis.
+  Alasan: keluhan berkategori mendesak tidak boleh ditahan oleh pertanyaan.
+
+Semua perilaku lain tetap sama persis: regex, kategori, indikator, urutan prioritas, peta SLA,
+array langkah, teks UI, kunci localStorage "helpdesk-triage-v1", format id TKT-YYYYMMDD-NNN,
+animasi, dan tata letak. Pertanyaan klarifikasi tetap berlaku untuk prioritas selain Kritis.
+
+Setelah memperbaiki, tulis ulang ./index.html memakai tool write/edit (jangan tempel isi file di
+chat), lalu laporkan:
+1. absolute path
+2. byte size
+3. hasil uji berikut, PASS/FAIL:
+   F1 "ujian sebentar lagi tapi wifi mati semua" -> tiket langsung terbit, Jaringan, Kritis, 30 menit, tanpa pertanyaan
+   F2 "Printer lab 2 gak mau nyetak, lampu kuning kedip" -> tetap tanpa pertanyaan, Perangkat Cetak, Tinggi
+   F3 "Akun email guru baru belum bisa login" -> tetap menanyakan lokasi satu kali
+   F4 "halo" -> tetap maksimal dua pertanyaan, lalu tiket Rendah
+   F5 reload -> tiket dan penghitung id pulih, tiket berikutnya lanjut

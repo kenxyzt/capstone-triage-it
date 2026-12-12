@@ -1,0 +1,17 @@
+# kredensial & sampah
+.env
+.env.*
+*.key
+*.pem
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# arsip kerja
+*.log
+*.tmp
+node_modules/
