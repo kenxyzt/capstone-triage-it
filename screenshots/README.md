@@ -8,12 +8,12 @@ tanpa API key / token yang terbaca, maksimal 10 MB per file (syarat form).
 | 1 | `01-prompt-layer1.png` | prompt Layer 1 terkirim, jawaban Bob mulai | panel IBM Bob |
 | 2 | `02-prompt-layer2.png` | prompt Layer 2 terkirim (state machine terlihat) | panel IBM Bob |
 | 3 | `03-prompt-layer3.png` | prompt Layer 3 terkirim + laporan PASS/FAIL T1–T10 | panel IBM Bob |
-| 4 | `04-iterasi-before.png` | tampilan setelah build pertama (sebelum revisi ronde 2) | browser |
-| 5 | `05-iterasi-after.png` | tampilan setelah revisi ronde 2 (meter & jejak sudah halus) | browser |
-| 7 | `06-hasil-tiket.png` | aplikasi dengan tiket terbit: kategori, prioritas, SLA, langkah, jejak 5 baris | browser |
-| 8 | `07-kritis.png` | keluhan ujian → tiket Kritis / 30 menit tanpa pertanyaan | browser |
-| 9 | `08-langflow.png` | flow Langflow "Triage IT Analyst" jalan + jawaban di Playground | Langflow |
-| 10 | `09-bob-utama.png` | layar utama IBM Bob terbuka (bukti eksplorasi, email login terlihat) | IBM Bob |
+| 4 | `04-tampilan-awal.png` | tampilan pertama: greeting, 4 chip, indikator mati, jejak "menunggu keluhan…" | browser (sudah ada) |
+| 5 | `05-tiket-terbit.png` | tiket lengkap: `TKT-…-001`, kategori, prioritas, SLA, lokasi, langkah, jejak 5 baris | browser (sudah ada) |
+| 6 | `06-kritis.png` | keluhan ujian → tiket Kritis / 30 menit tanpa pertanyaan | browser (setelah fix ronde 3) |
+| 7 | `07-koreksi-kategori.png` | setelah "Koreksi kategori": langkah berubah + bubble audit | browser |
+| 8 | `08-langflow.png` | flow Langflow "Triage IT Analyst" jalan + jawaban di Playground | Langflow |
+| 9 | `09-bob-utama.png` | layar utama IBM Bob terbuka (bukti eksplorasi, email login terlihat) | IBM Bob |
 
 Aturan pengambilan:
 
