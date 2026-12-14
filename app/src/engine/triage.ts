@@ -7,11 +7,7 @@
  */
 
 export type Kategori =
-  | "Perangkat Cetak"
-  | "Akun & Akses"
-  | "Jaringan"
-  | "Data & Backup"
-  | "Lain-lain";
+  "Perangkat Cetak" | "Akun & Akses" | "Jaringan" | "Data & Backup" | "Lain-lain";
 
 export type Prioritas = "Kritis" | "Tinggi" | "Sedang" | "Rendah";
 export type Status = "Baru" | "Dikerjakan" | "Selesai";
@@ -47,8 +43,7 @@ const RE = {
   objek:
     /\b(printer|cetak|print|akun|login|wifi|jaringan|internet|file|proyektor|komputer|laptop|password|sandi)\b/i,
   gejala: /\b(gak|ga|tidak|error|putus|hilang|kedip|mati|lemot|nyangkut|gagal)\b/i,
-  lokasi:
-    /\b(lab\s?\d|ruang guru|aula|perpustakaan|kelas\s?\d+|tu|kantor)\b/i,
+  lokasi: /\b(lab\s?\d|ruang guru|aula|perpustakaan|kelas\s?\d+|tu|kantor)\b/i,
   waktu: /\b(sejak|pagi|tadi|kemarin|baru|hari ini|barusan)\b/i,
 } as const;
 

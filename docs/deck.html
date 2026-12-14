@@ -77,7 +77,7 @@
 
 <section class="slide">
   <div class="kicker">Prompt architecture</div>
-  <h2>3 layer + 4 ronde iterasi terarah</h2>
+  <h2>3 layer + 6 ronde iterasi terarah</h2>
   <div class="grid g3">
     <div class="card"><div class="t">Layer 1 · Role & Context</div><p>Peran senior frontend engineer, konteks sekolah, keputusan non-negosiasi, quality bar.</p></div>
     <div class="card"><div class="t">Layer 2 · Task & Requirements</div><p>State machine, regex slot, 5 kategori, 5 indikator, urutan prioritas, peta SLA, teks UI verbatim, 5 fixture.</p></div>
@@ -87,6 +87,8 @@
     <li><b>Ronde 2 → Layer 3:</b> meter 200 ms, jejak 320 ms, tinggi panel dikunci, motion hormati <span class="mono">prefers-reduced-motion</span>.</li>
     <li><b>Ronde 3 → Layer 2:</b> aturan Kritis tanpa klarifikasi (muncul dari uji T4 yang gagal).</li>
     <li><b>Ronde 4 → Layer 3:</b> Mode AI diarahkan ke endpoint Langflow + fallback.</li>
+    <li><b>Ronde 5 → Layer 2:</b> riwayat, status tiket, statistik, ekspor CSV + perbaikan bug regex.</li>
+    <li><b>Ronde 6 → Layer 3:</b> migrasi ke Vite + React + TypeScript, 30 unit test, e2e, CI/CD.</li>
   </ul>
   <div class="foot"><span>Satu masalah = satu layer yang direvisi</span><span>3 / 6</span></div>
 </section>
@@ -105,6 +107,7 @@
     <span class="tag ok">0 console error</span>
     <span class="tag ok">380 px tanpa scroll horizontal</span>
     <span class="tag high">T4 sempat FAIL → diperbaiki lewat prompt, bukan edit tangan</span>
+    <span class="tag ok">v2: 30 unit · 23 e2e · 5 Mode AI · lint bersih</span>
   </div>
   <div class="foot"><span>docs/UJI.md · screenshot di folder screenshots/</span><span>4 / 6</span></div>
 </section>
@@ -135,7 +138,8 @@
     <div class="card"><div class="t">Lanjutan</div><p>Ekspor tiket ke Sheets/Slack · riwayat per ruangan · antrean penugasan antar staf · evaluasi akurasi dengan data satu semester.</p></div>
   </div>
   <div class="row" style="margin-top:22px">
-    <span class="tag">1 file index.html</span><span class="tag">tanpa backend</span><span class="tag">bisa dibuka offline</span><span class="tag crit">prioritas bisa diaudit</span>
+    <span class="tag">Vite + React + TS</span><span class="tag">tanpa backend</span><span class="tag">bisa dibuka offline</span><span class="tag crit">prioritas bisa diaudit</span>
+    <span class="tag ok">live: kenxyzt.github.io/capstone-triage-it</span>
   </div>
   <div class="foot"><span>Kenny Edyana Putra · Capstone IBM Bob · Desember 2026</span><span>6 / 6</span></div>
 </section>

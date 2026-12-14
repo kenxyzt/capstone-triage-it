@@ -1,7 +1,8 @@
 /** Baca struktur form capstone (daftar pertanyaan + jenis input) tanpa mengisi apa pun. */
 import { chromium } from "playwright-core";
 
-const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSe26DcpTc2fn7R_ahhrW__2MXqlId4wpcIn2ZfY5Cxml-_3Kw/viewform";
+const FORM =
+  "https://docs.google.com/forms/d/e/1FAIpQLSe26DcpTc2fn7R_ahhrW__2MXqlId4wpcIn2ZfY5Cxml-_3Kw/viewform";
 const browser = await chromium.connectOverCDP("http://127.0.0.1:9222");
 const context = browser.contexts()[0] ?? (await browser.newContext());
 const page = await context.newPage();
@@ -20,14 +21,31 @@ for (;;) {
     const items = [...document.querySelectorAll('div[role="listitem"]')];
     return items.map((it, i) => {
       const heading = it.querySelector('[role="heading"]');
-      const teks = (heading ? heading.innerText : it.innerText.split("\n")[0] ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
+      const teks = (heading ? heading.innerText : (it.innerText.split("\n")[0] ?? ""))
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 200);
       const deskripsi = (it.innerText || "").replace(/\s+/g, " ").trim().slice(0, 400);
       const teksInput = [...it.querySelectorAll("input[type=text], textarea")].length;
-      const radio = [...it.querySelectorAll('div[role="radio"]')].map((r) => (r.getAttribute("aria-label") || r.innerText || "").trim().slice(0, 90));
-      const cek = [...it.querySelectorAll('div[role="checkbox"]')].map((r) => (r.getAttribute("aria-label") || r.innerText || "").trim().slice(0, 90));
+      const radio = [...it.querySelectorAll('div[role="radio"]')].map((r) =>
+        (r.getAttribute("aria-label") || r.innerText || "").trim().slice(0, 90),
+      );
+      const cek = [...it.querySelectorAll('div[role="checkbox"]')].map((r) =>
+        (r.getAttribute("aria-label") || r.innerText || "").trim().slice(0, 90),
+      );
       const file = it.querySelectorAll("input[type=file]").length;
       const tombolFile = /Tambahkan file|Add file/i.test(it.innerText || "");
-      return { i, teks, deskripsi, teksInput, radio, cek, file, tombolFile, wajib: /\*/.test(deskripsi) };
+      return {
+        i,
+        teks,
+        deskripsi,
+        teksInput,
+        radio,
+        cek,
+        file,
+        tombolFile,
+        wajib: /\*/.test(deskripsi),
+      };
     });
   });
 

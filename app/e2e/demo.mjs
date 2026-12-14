@@ -16,7 +16,7 @@ function cek(nama, kondisi, detail = "") {
   console.log(`${kondisi ? "PASS" : "FAIL"}  ${nama}${detail ? " — " + detail : ""}`);
 }
 
-const browser = await chromium.connectOverCDP(CDP);
+const browser = process.env.CDP_URL ? await chromium.connectOverCDP(CDP) : await chromium.launch();
 const context = browser.contexts()[0] ?? (await browser.newContext());
 const page = await context.newPage();
 await page.setViewportSize({ width: 1440, height: 900 });
@@ -33,7 +33,10 @@ await page.waitForSelector(".chip");
 
 // T1 — tampilan awal
 cek("T1 chip tersedia 4", (await page.locator(".chip").count()) === 4);
-cek("T1 jejak kosong", (await page.locator(".jejak-kartu .kosong").innerText()).includes("menunggu"));
+cek(
+  "T1 jejak kosong",
+  (await page.locator(".jejak-kartu .kosong").innerText()).includes("menunggu"),
+);
 await page.screenshot({ path: join(SHOT_DIR, "v2-01-awal.png"), fullPage: false });
 
 // T2 — chip printer
@@ -59,22 +62,36 @@ const kartu2 = await page.locator(".tiket-kartu").innerText();
 cek("T4 id lanjut 002", kartu2.includes("002"));
 cek("T4 Kritis", kartu2.includes("Kritis"));
 cek("T4 SLA 30 menit", kartu2.includes("30 menit"));
-cek("T4 tanpa pertanyaan baru", tanyaSesudah === tanyaSebelum, `${tanyaSebelum} -> ${tanyaSesudah}`);
+cek(
+  "T4 tanpa pertanyaan baru",
+  tanyaSesudah === tanyaSebelum,
+  `${tanyaSebelum} -> ${tanyaSesudah}`,
+);
 await page.screenshot({ path: join(SHOT_DIR, "v2-03-kritis.png") });
 
 // T6 — koreksi kategori
 await page.getByRole("button", { name: "Koreksi kategori" }).click();
-cek("T6 bubble audit muncul", (await page.locator(".feed").innerText()).includes("Kategori diubah manual"));
+cek(
+  "T6 bubble audit muncul",
+  (await page.locator(".feed").innerText()).includes("Kategori diubah manual"),
+);
 cek("T6 tiket tetap 002", (await page.locator(".id").innerText()).endsWith("002"));
 
 // status tiket
 await page.getByRole("button", { name: "Selesai", exact: true }).click();
-cek("status jadi Selesai", (await page.locator(".tiket-kartu .status").innerText()).toLowerCase() === "selesai");
+cek(
+  "status jadi Selesai",
+  (await page.locator(".tiket-kartu .status").innerText()).toLowerCase() === "selesai",
+);
 
 // riwayat + statistik
 cek("riwayat berisi 2 tiket", (await page.locator(".riwayat li").count()) === 2);
 const stat = await page.locator(".statistik").innerText();
-cek("statistik total 2 & kritis 1", stat.includes("2") && stat.includes("1"), stat.replace(/\n/g, " "));
+cek(
+  "statistik total 2 & kritis 1",
+  stat.includes("2") && stat.includes("1"),
+  stat.replace(/\n/g, " "),
+);
 await page.locator(".riwayat li button").nth(1).click();
 await page.waitForSelector(".overlay");
 cek("detail riwayat terbuka", (await page.locator(".dialog").innerText()).includes("TKT-"));
@@ -88,13 +105,20 @@ const [unduh] = await Promise.all([
 const csvPath = join(SHOT_DIR, "..", "docs", "contoh-ekspor.csv");
 await unduh.saveAs(csvPath);
 const csv = await (await import("node:fs/promises")).readFile(csvPath, "utf8");
-cek("CSV berisi header dan 2 baris", csv.trim().split("\n").length === 3, `${csv.trim().split("\n").length} baris`);
+cek(
+  "CSV berisi header dan 2 baris",
+  csv.trim().split("\n").length === 3,
+  `${csv.trim().split("\n").length} baris`,
+);
 
 // T7 — reload memulihkan
 await page.reload();
 await page.waitForSelector(".id");
 cek("T7 reload mempertahankan tiket 002", (await page.locator(".id").innerText()).endsWith("002"));
-cek("T7 reload mempertahankan status Selesai", (await page.locator(".tiket-kartu .status").innerText()).toLowerCase() === "selesai");
+cek(
+  "T7 reload mempertahankan status Selesai",
+  (await page.locator(".tiket-kartu .status").innerText()).toLowerCase() === "selesai",
+);
 
 // T9 — console bersih
 cek("T9 tanpa error konsol", errors.length === 0, errors.slice(0, 2).join(" | "));
@@ -102,12 +126,18 @@ cek("T9 tanpa error konsol", errors.length === 0, errors.slice(0, 2).join(" | ")
 // reset
 await page.getByRole("button", { name: "Reset demo" }).click();
 await page.waitForSelector(".kosong");
-cek("reset mengosongkan tiket", (await page.locator(".tiket-kartu").innerText()).includes("Belum ada tiket"));
+cek(
+  "reset mengosongkan tiket",
+  (await page.locator(".tiket-kartu").innerText()).includes("Belum ada tiket"),
+);
 
 await page.close();
 await browser.close();
 
 const gagal = hasil.filter((h) => !h.lulus);
-writeFileSync(join(process.cwd(), "e2e", "hasil-e2e.json"), JSON.stringify({ waktu: new Date().toISOString(), hasil }, null, 2));
+writeFileSync(
+  join(process.cwd(), "e2e", "hasil-e2e.json"),
+  JSON.stringify({ waktu: new Date().toISOString(), hasil }, null, 2),
+);
 console.log(`\n${hasil.length - gagal.length}/${hasil.length} lolos`);
 process.exit(gagal.length ? 1 : 0);

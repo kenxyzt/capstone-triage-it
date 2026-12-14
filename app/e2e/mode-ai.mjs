@@ -13,7 +13,7 @@ const cek = (nama, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${nama}${detail ? " — " + detail : ""}`);
 };
 
-const browser = await chromium.connectOverCDP(CDP);
+const browser = process.env.CDP_URL ? await chromium.connectOverCDP(CDP) : await chromium.launch();
 const context = browser.contexts()[0] ?? (await browser.newContext());
 const page = await context.newPage();
 await page.setViewportSize({ width: 1366, height: 860 });
@@ -30,7 +30,9 @@ await page.route("**/api/v1/run/**", async (route) => {
             outputs: [
               {
                 results: {
-                  message: { text: "Analisis AI: keluhan printer berdampak luas, prioritas tinggi, mulai dari cek daya dan antrean cetak." },
+                  message: {
+                    text: "Analisis AI: keluhan printer berdampak luas, prioritas tinggi, mulai dari cek daya dan antrean cetak.",
+                  },
                 },
               },
             ],
@@ -51,7 +53,10 @@ await page.waitForSelector(".chip");
 // aktifkan Mode AI lewat footer
 await page.getByRole("button", { name: /Mode AI: mati/i }).click();
 await page.getByRole("button", { name: /Simpan & aktifkan/i }).click();
-cek("Mode AI aktif setelah disimpan", (await page.locator(".kaki").innerText()).includes("Mode AI: aktif"));
+cek(
+  "Mode AI aktif setelah disimpan",
+  (await page.locator(".kaki").innerText()).includes("Mode AI: aktif"),
+);
 
 // 1) Langflow menjawab
 await page.locator(".chip").nth(0).click();
@@ -63,7 +68,11 @@ cek("tiket tetap terbit", (await page.locator(".id").innerText()).startsWith("TK
 // 2) Langflow gagal — pakai chip wifi (langsung terbit, tanpa pertanyaan)
 mode = "gagal";
 await page.locator(".chip").nth(2).click();
-await page.waitForFunction(() => document.querySelector(".kaki")?.innerText.includes("Mode AI: gagal"), null, { timeout: 15000 });
+await page.waitForFunction(
+  () => document.querySelector(".kaki")?.innerText.includes("Mode AI: gagal"),
+  null,
+  { timeout: 15000 },
+);
 cek("footer jujur saat gagal", true);
 await page.waitForTimeout(500);
 const kartu = await page.locator(".tiket-kartu").innerText();

@@ -70,7 +70,9 @@ export default function App() {
   const [jejak, setJejak] = useState<BarisJejak[]>([]);
   const [waktuJejak, setWaktuJejak] = useState("");
   const [salin, setSalin] = useState("Copy tiket");
-  const [aiStatus, setAiStatus] = useState<"mati" | "aktif" | "gagal">(snap.aiMode ? "aktif" : "mati");
+  const [aiStatus, setAiStatus] = useState<"mati" | "aktif" | "gagal">(
+    snap.aiMode ? "aktif" : "mati",
+  );
   const [pengaturanAi, setPengaturanAi] = useState(false);
   const [drafAi, setDrafAi] = useState(snap.ai);
   const [dilihat, setDilihat] = useState<Ticket | null>(null);
@@ -157,9 +159,7 @@ export default function App() {
     const gabung = teksKeluhan ? `${teksKeluhan} ${isi}` : isi;
     const prioritas = prioritasDari(gabung, indikatorDari(gabung));
     const slot = slotDari(gabung);
-    const tanya = bolehBertanya(prioritas)
-      ? pertanyaanBerikutnya(slot, ditanya as never)
-      : null;
+    const tanya = bolehBertanya(prioritas) ? pertanyaanBerikutnya(slot, ditanya as never) : null;
 
     if (tanya) {
       setDitanya([...ditanya, tanya.id]);
@@ -242,7 +242,11 @@ export default function App() {
   }
 
   const labelAi =
-    aiStatus === "mati" ? "Mode AI: mati" : aiStatus === "gagal" ? "Mode AI: gagal (pakai aturan tetap)" : "Mode AI: aktif";
+    aiStatus === "mati"
+      ? "Mode AI: mati"
+      : aiStatus === "gagal"
+        ? "Mode AI: gagal (pakai aturan tetap)"
+        : "Mode AI: aktif";
 
   return (
     <div className="app">
@@ -395,11 +399,21 @@ export default function App() {
       </aside>
 
       {dilihat && (
-        <div className="overlay" role="dialog" aria-modal="true" aria-label={`Detail ${dilihat.id}`}>
+        <div
+          className="overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Detail ${dilihat.id}`}
+        >
           <div className="dialog">
             <div className="dialog-atas">
               <code>{dilihat.id}</code>
-              <button type="button" className="kecil" ref={tombolTutup} onClick={() => setDilihat(null)}>
+              <button
+                type="button"
+                className="kecil"
+                ref={tombolTutup}
+                onClick={() => setDilihat(null)}
+              >
                 Tutup
               </button>
             </div>

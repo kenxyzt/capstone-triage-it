@@ -27,7 +27,7 @@ for (const f of lampiran) {
   if (!existsSync(join(FILES, f))) throw new Error(`file tidak ada: ${join(FILES, f)}`);
 }
 if (!WA) {
-  console.error("WA belum diisi. Jalankan dengan: WA=\"+62...\" node e2e/form.mjs");
+  console.error('WA belum diisi. Jalankan dengan: WA="+62..." node e2e/form.mjs');
   process.exit(2);
 }
 
@@ -73,6 +73,11 @@ for (let i = 0; i < lampiran.length; i += 1) {
 
 await page.screenshot({ path: join(process.cwd(), "e2e", "form-terisi.png"), fullPage: true });
 const terpasang = await page.locator("body").innerText();
-console.log("\nfile terpasang:", lampiran.filter((f) => terpasang.includes(f.split("-")[0])).length, "dari", lampiran.length);
+console.log(
+  "\nfile terpasang:",
+  lampiran.filter((f) => terpasang.includes(f.split("-")[0])).length,
+  "dari",
+  lampiran.length,
+);
 console.log("Halaman dibiarkan terbuka di Brave. Periksa, lalu klik Kirim manual.");
 await browser.close();

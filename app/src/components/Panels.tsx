@@ -7,7 +7,11 @@ export function PriorityMeter({ prioritas }: { prioritas: Ticket["prioritas"] | 
   const level = prioritas ? PRIORITAS_URUT.indexOf(prioritas) + 1 : 0;
   return (
     <div className="meter-wrap">
-      <div className="meter" role="img" aria-label={`Prioritas: ${prioritas ?? "belum ditentukan"}`}>
+      <div
+        className="meter"
+        role="img"
+        aria-label={`Prioritas: ${prioritas ?? "belum ditentukan"}`}
+      >
         {PRIORITAS_URUT.map((p, i) => (
           <span
             key={p}
@@ -83,10 +87,22 @@ export function TicketCard({
         <span className={`status status-${tiket.status.toLowerCase()}`}>{tiket.status}</span>
       </div>
       <dl>
-        <div><dt>Prioritas</dt><dd className={`prio prio-${tiket.prioritas.toLowerCase()}`}>{tiket.prioritas}</dd></div>
-        <div><dt>SLA</dt><dd>{tiket.sla}</dd></div>
-        <div><dt>Kategori</dt><dd>{tiket.kategori}</dd></div>
-        <div><dt>Lokasi</dt><dd>{tiket.lokasi}</dd></div>
+        <div>
+          <dt>Prioritas</dt>
+          <dd className={`prio prio-${tiket.prioritas.toLowerCase()}`}>{tiket.prioritas}</dd>
+        </div>
+        <div>
+          <dt>SLA</dt>
+          <dd>{tiket.sla}</dd>
+        </div>
+        <div>
+          <dt>Kategori</dt>
+          <dd>{tiket.kategori}</dd>
+        </div>
+        <div>
+          <dt>Lokasi</dt>
+          <dd>{tiket.lokasi}</dd>
+        </div>
       </dl>
       <p className="gejala">{tiket.gejala}</p>
       <ol className="langkah">
@@ -149,10 +165,22 @@ export function Riwayat({
 export function StatistikPanel({ s }: { s: Statistik }) {
   return (
     <div className="statistik">
-      <div><span className="angka">{s.total}</span><span className="label">tiket</span></div>
-      <div><span className="angka kritis">{s.kritis}</span><span className="label">kritis</span></div>
-      <div><span className="angka">{s.dikerjakan}</span><span className="label">dikerjakan</span></div>
-      <div><span className="angka selesai">{s.selesai}</span><span className="label">selesai</span></div>
+      <div>
+        <span className="angka">{s.total}</span>
+        <span className="label">tiket</span>
+      </div>
+      <div>
+        <span className="angka kritis">{s.kritis}</span>
+        <span className="label">kritis</span>
+      </div>
+      <div>
+        <span className="angka">{s.dikerjakan}</span>
+        <span className="label">dikerjakan</span>
+      </div>
+      <div>
+        <span className="angka selesai">{s.selesai}</span>
+        <span className="label">selesai</span>
+      </div>
       {s.perKategori.length > 0 && (
         <ul className="per-kategori">
           {s.perKategori.map((k) => (

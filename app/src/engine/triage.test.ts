@@ -84,9 +84,12 @@ describe("prioritas & SLA", () => {
     expect(t.prioritas).toBe("Rendah");
   });
   it("urutan prioritas: tenggat menang atas gejala biasa", () => {
-    expect(prioritasDari("printer error, besok dipakai ujian", indikatorDari("printer error, besok dipakai ujian"))).toBe(
-      "Kritis",
-    );
+    expect(
+      prioritasDari(
+        "printer error, besok dipakai ujian",
+        indikatorDari("printer error, besok dipakai ujian"),
+      ),
+    ).toBe("Kritis");
   });
   it("peta SLA lengkap", () => {
     expect(SLA).toEqual({
@@ -162,7 +165,10 @@ describe("statistik & ekspor", () => {
     { ...ticket("Printer lab 2 gak mau nyetak", 1) },
     { ...ticket("ujian sebentar lagi tapi wifi mati semua", 2) },
   ];
-  const aktif: Ticket = { ...ticket("Akun email guru baru belum bisa login", 3), status: "Selesai" };
+  const aktif: Ticket = {
+    ...ticket("Akun email guru baru belum bisa login", 3),
+    status: "Selesai",
+  };
 
   it("menghitung total, kritis, dan status", () => {
     const s = hitungStatistik(riwayat, aktif);

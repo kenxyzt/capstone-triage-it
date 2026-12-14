@@ -75,7 +75,10 @@ await page.waitForTimeout(3000);
 // halaman 2: topik capstone (radio "Yang lain:" + teks) dan tools (radio IBM Bob)
 const teksHal2 = await page.locator("body").innerText();
 if (!teksHal2.includes("Submission Session 1") && teksHal2.includes("Judul Topic")) {
-  await page.getByText(/^Yang lain\s*:?$/).first().click();
+  await page
+    .getByText(/^Yang lain\s*:?$/)
+    .first()
+    .click();
   await page
     .locator('div[role="listitem"] input[type="text"], div[role="listitem"] textarea')
     .first()
@@ -93,7 +96,9 @@ if (!diHalaman2) {
     [...document.querySelectorAll('div[role="listitem"]')].map((it, i) => ({
       i,
       teks: (it.innerText || "").replace(/\s+/g, " ").trim().slice(0, 260),
-      radio: [...it.querySelectorAll('[role="radio"],[role="checkbox"]')].map((r) => (r.getAttribute("aria-label") || r.innerText || "").trim().slice(0, 60)),
+      radio: [...it.querySelectorAll('[role="radio"],[role="checkbox"]')].map((r) =>
+        (r.getAttribute("aria-label") || r.innerText || "").trim().slice(0, 60),
+      ),
       input: it.querySelectorAll("input[type=text], textarea").length,
     })),
   );
@@ -112,6 +117,9 @@ for (let i = 0; i < lampiran.length; i += 1) {
 }
 
 mkdirSync(join(process.cwd(), "e2e"), { recursive: true });
-await page.screenshot({ path: join(process.cwd(), "e2e", "form-capstone-terisi.png"), fullPage: true });
+await page.screenshot({
+  path: join(process.cwd(), "e2e", "form-capstone-terisi.png"),
+  fullPage: true,
+});
 console.log("\nSelesai. Form dibiarkan terbuka — periksa lalu tekan Kirim manual.");
 await browser.close();
