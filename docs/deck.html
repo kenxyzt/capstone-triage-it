@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Triage Keluhan IT — Deck</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#12151a; --line:#232830; --text:#e8eaed; --muted:#8b93a1;
+    --accent:#f0a92b; --ok:#3fb950; --crit:#ff3b30; --high:#f2762b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#000;color:var(--text);font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+  .slide{
+    width:1280px;height:720px;background:var(--bg);position:relative;overflow:hidden;
+    padding:56px 64px;display:flex;flex-direction:column;page-break-after:always;break-after:page;
+  }
+  .kicker{font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:52px;line-height:1.1;letter-spacing:-.02em;margin-top:14px;font-weight:650}
+  h2{font-size:34px;line-height:1.15;letter-spacing:-.01em;margin-top:12px;font-weight:620}
+  .sub{color:var(--muted);font-size:17px;line-height:1.55;margin-top:14px;max-width:900px}
+  .grid{display:grid;gap:16px;margin-top:auto}
+  .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:1fr 1fr} .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .card .t{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .card .v{font-size:22px;font-weight:600;margin-top:8px}
+  .card p{font-size:14.5px;color:var(--muted);line-height:1.5;margin-top:6px}
+  ul{margin-top:10px;padding-left:20px} li{font-size:16px;line-height:1.7;color:#cfd4dc}
+  li b{color:var(--text)}
+  .tag{display:inline-block;font:600 11.5px/1 ui-monospace,Consolas,monospace;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-right:8px}
+  .tag.ok{color:var(--ok);border-color:#1f4d2b}
+  .tag.crit{color:var(--crit);border-color:#4d1f1c}
+  .tag.high{color:var(--high);border-color:#4d301c}
+  .foot{position:absolute;left:64px;right:64px;bottom:28px;display:flex;justify-content:space-between;color:#5f6773;font:11.5px ui-monospace,Consolas,monospace;letter-spacing:.06em}
+  .big{font-size:76px;font-weight:700;letter-spacing:-.03em;line-height:1}
+  .row{display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .mono{font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--muted)}
+  .flow{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .node{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--panel);font-size:14px}
+  .arrow{color:var(--accent);font-size:18px}
+  @page{size:1280px 720px;margin:0}
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <div class="kicker">Capstone · Track IBM Bob · IBM SkillsBuild × Hacktiv8 × UBSI</div>
+  <h1>Triage Keluhan IT</h1>
+  <div class="sub">Agent helpdesk untuk staf IT sekolah: satu pintu masuk keluhan, pertanyaan terstruktur,
+  tiket dengan prioritas dan SLA yang bisa dijelaskan baris per baris.</div>
+  <div class="grid g3">
+    <div class="card"><div class="t">Masalah</div><div class="v">Tanpa format & tanpa catatan</div><p>Urgensi ditentukan siapa yang paling keras, bukan seberapa mendesak.</p></div>
+    <div class="card"><div class="t">Solusi</div><div class="v">Aturan tetap + tiket</div><p>Kategori, prioritas, SLA, langkah — deterministik dan bisa diaudit.</p></div>
+    <div class="card"><div class="t">Bonus</div><div class="v">Mode AI opsional</div><p>Kalimat analisis dari Langflow. Kalau mati, aplikasi tetap jalan.</p></div>
+  </div>
+  <div class="foot"><span>Kenny Edyana Putra · 19252215 · 19.3C.13</span><span>1 / 6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Keputusan desain</div>
+  <h2>Agent yang bisa dijelaskan, bukan kotak hitam</h2>
+  <div class="sub">Juri boleh menanyakan alasan setiap keputusan. Karena itu jalur keputusan tidak memakai model.</div>
+  <div class="flow">
+    <span class="node">keluhan masuk</span><span class="arrow">→</span>
+    <span class="node">ekstraksi slot (regex)</span><span class="arrow">→</span>
+    <span class="node">maks 2 pertanyaan</span><span class="arrow">→</span>
+    <span class="node">prioritas dihitung</span><span class="arrow">→</span>
+    <span class="node">tiket + langkah</span>
+  </div>
+  <ul>
+    <li><b>Kritis = tanpa tanya.</b> Keluhan ujian tidak boleh ditahan pertanyaan klarifikasi.</li>
+    <li><b>SLA eksplisit:</b> 30 menit · 3 jam · 8 jam · 2 hari kerja.</li>
+    <li><b>Mode AI tidak pernah memblokir.</b> Timeout 12 detik → jatuh ke aturan tetap, footer jujur bilang gagal.</li>
+    <li><b>Tanpa backend.</b> Satu file, jalan dibuka dari mana pun, tanpa CDN.</li>
+  </ul>
+  <div class="foot"><span>Triage Keluhan IT</span><span>2 / 6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Prompt architecture</div>
+  <h2>3 layer + 4 ronde iterasi terarah</h2>
+  <div class="grid g3">
+    <div class="card"><div class="t">Layer 1 · Role & Context</div><p>Peran senior frontend engineer, konteks sekolah, keputusan non-negosiasi, quality bar.</p></div>
+    <div class="card"><div class="t">Layer 2 · Task & Requirements</div><p>State machine, regex slot, 5 kategori, 5 indikator, urutan prioritas, peta SLA, teks UI verbatim, 5 fixture.</p></div>
+    <div class="card"><div class="t">Layer 3 · Constraints & Output</div><p>Token warna, batas 60 KB, vanilla JS, 10 edge case, 10 acceptance test, deliverable 3 pass.</p></div>
+  </div>
+  <ul>
+    <li><b>Ronde 2 → Layer 3:</b> meter 200 ms, jejak 320 ms, tinggi panel dikunci, motion hormati <span class="mono">prefers-reduced-motion</span>.</li>
+    <li><b>Ronde 3 → Layer 2:</b> aturan Kritis tanpa klarifikasi (muncul dari uji T4 yang gagal).</li>
+    <li><b>Ronde 4 → Layer 3:</b> Mode AI diarahkan ke endpoint Langflow + fallback.</li>
+  </ul>
+  <div class="foot"><span>Satu masalah = satu layer yang direvisi</span><span>3 / 6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Bukti pengujian</div>
+  <h2>Diuji dengan klik nyata, bukan asumsi</h2>
+  <div class="grid g4">
+    <div class="card"><div class="t">T2</div><div class="v">001 · Tinggi</div><p>Printer lab 2 → Perangkat Cetak, SLA 3 jam, 2 indikator.</p></div>
+    <div class="card"><div class="t">T3</div><div class="v">Tanya 1×</div><p>Chip akun → tanya ruangan → Akun & Akses / Tinggi.</p></div>
+    <div class="card"><div class="t">T4</div><div class="v">Kritis · 30 mnt</div><p>Keluhan ujian langsung tiket, tanpa pertanyaan.</p></div>
+    <div class="card"><div class="t">T7</div><div class="v">Lanjut 002</div><p>Reload memulihkan tiket dan penghitung id.</p></div>
+  </div>
+  <div class="row">
+    <span class="tag ok">10/10 acceptance PASS setelah fix</span>
+    <span class="tag ok">0 console error</span>
+    <span class="tag ok">380 px tanpa scroll horizontal</span>
+    <span class="tag high">T4 sempat FAIL → diperbaiki lewat prompt, bukan edit tangan</span>
+  </div>
+  <div class="foot"><span>docs/UJI.md · screenshot di folder screenshots/</span><span>4 / 6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Integrasi</div>
+  <h2>Langflow sebagai lapisan AI, bukan ketergantungan</h2>
+  <div class="flow">
+    <span class="node">index.html</span><span class="arrow">→</span>
+    <span class="node">POST /api/v1/run/&lt;flow&gt;</span><span class="arrow">→</span>
+    <span class="node">Langflow: Chat Input → OpenAI → Chat Output</span><span class="arrow">→</span>
+    <span class="node">kalimat analisis</span>
+  </div>
+  <ul>
+    <li><b>Model:</b> OpenCode Go · <span class="mono">deepseek-v4.1-flash</span> · <span class="mono">reasoning_effort=medium</span> (terukur: 74 reasoning token vs 0 saat none).</li>
+    <li><b>Waktu jawab:</b> 4,2 detik lewat flow, sedangkan timeout aplikasi 12 detik.</li>
+    <li><b>Kalau Langflow mati:</b> tiket tetap terbit, footer menampilkan “Mode AI: gagal (pakai aturan tetap)”.</li>
+    <li><b>Flow diekspor ke repo</b> (<span class="mono">langflow/triage-it-analyst-flow.json</span>), API key dikosongkan.</li>
+  </ul>
+  <div class="foot"><span>Transport lokal 127.0.0.1:7860 · tanpa kredensial di repo</span><span>5 / 6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Penutup</div>
+  <h2>Yang sudah ada, dan yang wajar dilanjutkan</h2>
+  <div class="grid g2">
+    <div class="card"><div class="t">Sudah ada</div><p>Agent triage deterministik · tiket berseri · jejak 5 langkah · Mode AI + fallback · 10 acceptance test · repo + dokumentasi + bukti screenshot.</p></div>
+    <div class="card"><div class="t">Lanjutan</div><p>Ekspor tiket ke Sheets/Slack · riwayat per ruangan · antrean penugasan antar staf · evaluasi akurasi dengan data satu semester.</p></div>
+  </div>
+  <div class="row" style="margin-top:22px">
+    <span class="tag">1 file index.html</span><span class="tag">tanpa backend</span><span class="tag">bisa dibuka offline</span><span class="tag crit">prioritas bisa diaudit</span>
+  </div>
+  <div class="foot"><span>Kenny Edyana Putra · Capstone IBM Bob · Desember 2026</span><span>6 / 6</span></div>
+</section>
+
+</body>
+</html>

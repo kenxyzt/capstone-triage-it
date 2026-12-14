@@ -535,33 +535,25 @@ function saveAiCfg(ev) {
   renderAiToggle();
   writeStore();
 }
-function findMsg(node) {
-  if (!node || typeof node !== 'object') return null;
-  if (node.message && typeof node.message.text === 'string') return node.message.text;
-  const keys = Object.keys(node);
-  for (let i = 0; i < keys.length; i++) {
-    const found = findMsg(node[keys[i]]);
-    if (found) return found;
-  }
-  return null;
-}
 function pickSentence(d) {
-  let s = null;
-  try { s = d.outputs[0].outputs[0].results.message.text; } catch (e) { s = null; }
-  if (!s) s = findMsg(d);
-  return s && String(s).trim() ? String(s).trim().slice(0, SPEC.aiMaxLen) : null;
+  try {
+    const s = d.choices[0].message.content;
+    return s && String(s).trim() ? String(s).trim() : null;
+  } catch (e) { return null; }
 }
 function requestAnalysis(tk) {
   const ctrl = new AbortController();
   const kill = setTimeout(function () { ctrl.abort(); }, SPEC.aiTimeout);
   const body = JSON.stringify({
-    input_value: 'Keluhan: ' + tk.gejala + '. Kategori: ' + tk.kategori + '. Prioritas: ' + tk.prioritas + '. SLA: ' + tk.sla + '.',
-    input_type: 'chat',
-    output_type: 'chat'
+    model: aiCfg.model, max_tokens: 120, temperature: 0.2,
+    messages: [
+      { role: 'system', content: SPEC.aiSystem },
+      { role: 'user', content: 'Keluhan: ' + tk.gejala + '. Kategori: ' + tk.kategori + '. Prioritas: ' + tk.prioritas + '.' }
+    ]
   });
-  fetch(aiCfg.url.replace(/\/+$/, '') + '/api/v1/run/' + aiCfg.flowId + '?stream=false', {
+  fetch(aiCfg.base.replace(/\/+$/, '') + '/chat/completions', {
     method: 'POST', signal: ctrl.signal,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiCfg.key },
     body: body
   })
     .then(function (r) { return r.json(); })
