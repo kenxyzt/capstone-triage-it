@@ -1,5 +1,5 @@
 {
-  "waktu": "2026-12-14T16:39:47.000Z",
+  "waktu": "2026-12-14T17:13:45.535Z",
   "hasil": [
     {
       "nama": "T1 chip tersedia 4",
@@ -14,7 +14,7 @@
     {
       "nama": "T2 id tiket format",
       "lulus": true,
-      "detail": "TKT-20261214-001"
+      "detail": "TKT-20261215-001"
     },
     {
       "nama": "T2 kategori Perangkat Cetak",
@@ -73,7 +73,7 @@
     },
     {
       "nama": "status jadi Selesai",
-      "lulus": false,
+      "lulus": true,
       "detail": ""
     },
     {
@@ -103,13 +103,13 @@
     },
     {
       "nama": "T7 reload mempertahankan status Selesai",
-      "lulus": false,
+      "lulus": true,
       "detail": ""
     },
     {
       "nama": "T9 tanpa error konsol",
-      "lulus": false,
-      "detail": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      "lulus": true,
+      "detail": ""
     },
     {
       "nama": "reset mengosongkan tiket",

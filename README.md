@@ -26,18 +26,37 @@ dan tiket yang bisa disalin ke sistem tiket sekolah.
 
 ---
 
-## Cara menjalankan
+## Demo online
 
+**https://kenxyzt.github.io/capstone-triage-it/** (GitHub Pages, otomatis dari branch `master`)
+
+## Stack & cara menjalankan (v2)
+
+| Bagian | Teknologi |
+|---|---|
+| UI | React 19 + TypeScript, Vite 7 |
+| Mesin aturan | TypeScript murni di `app/src/engine/triage.ts` (tanpa DOM, bisa diuji) |
+| Uji | Vitest (unit), Playwright-core (e2e lewat CDP), ESLint |
+| Mode AI | Langflow (`langflow/`) — opsional, selalu punya fallback |
+| Deploy | GitHub Actions → GitHub Pages |
+
+```bash
+cd app
+npm ci
+npm run dev        # http://localhost:5173
+npm test           # 30 unit test mesin triage
+npm run lint
+npm run build
+npm run preview    # http://127.0.0.1:4173
 ```
-buka index.html di browser (Chrome/Brave/Edge)
-```
 
-Tanpa build step, tanpa instalasi, tanpa internet. Semua state disimpan di `localStorage`
-(`helpdesk-triage-v1`), jadi reload tidak menghilangkan tiket.
+Versi pertama (satu file HTML, tanpa build) diarsipkan di `legacy/index.html` — masih bisa dibuka langsung.
+State v2 disimpan di `localStorage` (`helpdesk-triage-v2`), jadi reload tidak menghilangkan tiket.
 
-**Mode AI (opsional, default mati).** Kalau dinyalakan, satu paragraf analisis diambil dari flow
-Langflow (`langflow/`). Kalau Langflow mati, alamat salah, atau timeout, aplikasi tetap berjalan penuh
-dengan aturan tetap dan footer menampilkan `Mode AI: gagal (pakai aturan tetap)`.
+**Fitur v2:** riwayat tiket + detail, status tiket (Baru/Dikerjakan/Selesai), statistik sesi,
+ekspor CSV, dan Mode AI opsional (default mati) yang memanggil endpoint Langflow.
+Kalau Langflow mati, alamat salah, atau timeout, aplikasi tetap berjalan penuh dengan aturan tetap
+dan footer menampilkan `Mode AI: gagal (pakai aturan tetap)`.
 
 ---
 

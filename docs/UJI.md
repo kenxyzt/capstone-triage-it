@@ -43,3 +43,21 @@ Tanggal uji: 13 Desember 2026 · file `index.html` 29.087 byte, 666 baris, satu 
 
 T4 **gagal pada build pertama** dan diperbaiki lewat prompt `prompts/05-iterasi-layer2-aturan-kritis.txt`.
 Kegagalan ini sengaja didokumentasikan: itu bukti iterasi terarah (slide 162), bukan hasil sekali jadi.
+
+---
+
+## v2 — React + Vite + TypeScript (15 Des 2026)
+
+| Lapis uji | Alat | Hasil |
+|---|---|---|
+| Unit test mesin aturan | Vitest | **30 / 30 lolos** |
+| End-to-end UI | Playwright-core (CDP) | **23 / 23 lolos** |
+| Mode AI (jawaban + fallback) | Playwright-core route mock | **5 / 5 lolos** |
+| Lint | ESLint (typescript-eslint, react-hooks) | bersih |
+| Build | `tsc -b && vite build` | sukses (JS 240 KB / 75 KB gzip) |
+
+Unit test menangkap **bug nyata**: regex kategori `lan` cocok dengan kata "hi**lan**g" sehingga keluhan
+"file rapor hilang" salah masuk Jaringan. Diperbaiki dengan batas kata (`\blan\b`) + tes regresi.
+
+File hasil e2e: `app/e2e/hasil-e2e.json`. Jalankan ulang: `npm test` (unit) dan `npm run e2e`
+(butuh `npm run preview` + browser dengan `--remote-debugging-port=9222`).
