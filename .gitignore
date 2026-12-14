@@ -15,3 +15,8 @@ desktop.ini
 *.log
 *.tmp
 node_modules/
+
+# laporan coverage (dibuat ulang oleh: npm run coverage)
+app/coverage/
+app/playwright-report/
+app/test-results/
