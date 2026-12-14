@@ -76,10 +76,21 @@ export default function App() {
   const [dilihat, setDilihat] = useState<Ticket | null>(null);
   const areaTeks = useRef<HTMLTextAreaElement>(null);
   const ujungFeed = useRef<HTMLDivElement>(null);
+  const tombolTutup = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     simpan(snap);
   }, [snap]);
+
+  useEffect(() => {
+    if (!dilihat) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDilihat(null);
+    };
+    window.addEventListener("keydown", onKey);
+    tombolTutup.current?.focus();
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dilihat]);
 
   useEffect(() => {
     ujungFeed.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -388,7 +399,7 @@ export default function App() {
           <div className="dialog">
             <div className="dialog-atas">
               <code>{dilihat.id}</code>
-              <button type="button" className="kecil" onClick={() => setDilihat(null)}>
+              <button type="button" className="kecil" ref={tombolTutup} onClick={() => setDilihat(null)}>
                 Tutup
               </button>
             </div>
