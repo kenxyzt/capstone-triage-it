@@ -1,0 +1,23 @@
+RONDE 7 — LAYER 2 SAJA: pencarian/filter riwayat + backup JSON + migrasi data
+
+Konteks: aturan inti dan fitur ronde 5 (riwayat, status, statistik, CSV) tidak berubah.
+Ronde ini hanya menambah requirement perilaku baru.
+
+LAYER 2 — tambahan:
+- Panel Riwayat punya penyaring:
+  · kotak cari (cocok dengan id, gejala, kategori, atau lokasi; tanpa peduli huruf besar/kecil);
+  · pilihan kategori (semua + 5 kategori);
+  · pilihan prioritas (semua + Rendah/Sedang/Tinggi/Kritis);
+  · pilihan status (semua + Baru/Dikerjakan/Selesai);
+  semua penyaring bisa digabung; tiket aktif ikut disaring seperti tiket riwayat lain.
+- Tombol "Ekspor JSON" mengunduh seluruh state (pesan, tiket aktif, riwayat, counter, aiMode, ai)
+  dalam satu berkas .json dengan penanda versi backup.
+- Tombol "Impor JSON" membaca berkas hasil Ekspor JSON, memvalidasi bentuknya, dan memulihkan state;
+  berkas yang tidak dikenali ditolak dengan satu bubble pesan, state tidak berubah.
+- Kompatibilitas: saat aplikasi dibuka dan belum ada data v2, data v1 (kunci helpdesk-triage-v1,
+  bentuk msgs/ticket/counter) dimigrasikan ke bentuk v2 lalu kunci v1 dihapus.
+- Semua fungsi penyaring, migrasi, dan konversi harus berupa fungsi murni supaya bisa diuji unit.
+
+KRITERIA LULUS: tes saringTiket (kata kunci, kategori, prioritas, status, kombinasi), tes migrasi v1
+(pesan who/text → siapa/teks; tiket tanpa status jadi "Baru"; kunci v1 dihapus), tes ekspor/impor
+roundtrip, dan tes impor menolak JSON rusak. Tes lama tetap hijau.

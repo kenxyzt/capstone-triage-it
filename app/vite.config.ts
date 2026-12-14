@@ -8,10 +8,11 @@ export default defineConfig({
   build: { outDir: "dist", sourcemap: false },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    environmentOptions: { jsdom: { url: "http://localhost/" } },
+    include: ["src/**/*.test.{ts,tsx}"],
     coverage: {
       provider: "v8",
-      include: ["src/engine/**"],
+      include: ["src/engine/**", "src/lib/**"],
       reporter: ["text", "html"],
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 },
     },

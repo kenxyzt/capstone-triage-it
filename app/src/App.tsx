@@ -9,15 +9,20 @@ import {
   LANGKAH,
   pertanyaanBerikutnya,
   prioritasDari,
+  saringTiket,
   slotDari,
   susunTicket,
+  URUTAN_KATEGORI,
+  type FilterTiket,
   type Status,
   type Ticket,
 } from "./engine/triage";
 import { mintaAnalisis } from "./lib/langflow";
 import {
   AI_DEFAULT,
+  eksporJson,
   hapus,
+  imporJson,
   muat,
   simpan,
   snapshotAwal,
@@ -76,6 +81,8 @@ export default function App() {
   const [pengaturanAi, setPengaturanAi] = useState(false);
   const [drafAi, setDrafAi] = useState(snap.ai);
   const [dilihat, setDilihat] = useState<Ticket | null>(null);
+  const [filter, setFilter] = useState<FilterTiket>({});
+  const berkasImpor = useRef<HTMLInputElement>(null);
   const areaTeks = useRef<HTMLTextAreaElement>(null);
   const ujungFeed = useRef<HTMLDivElement>(null);
   const tombolTutup = useRef<HTMLButtonElement>(null);
@@ -102,6 +109,10 @@ export default function App() {
     () => hitungStatistik(snap.riwayat, snap.tiket),
     [snap.riwayat, snap.tiket],
   );
+  const riwayatTersaring = useMemo(() => {
+    const semua = snap.tiket ? [...snap.riwayat, snap.tiket] : snap.riwayat;
+    return saringTiket(semua, filter);
+  }, [snap.riwayat, snap.tiket, filter]);
   const indikator = useMemo(() => indikatorDari(teksKeluhan), [teksKeluhan]);
 
   function tambahPesan(siapa: Pesan["siapa"], teks: string) {
@@ -223,6 +234,31 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
 
+  function unduhJson() {
+    const blob = new Blob([eksporJson(snap)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `triage-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function imporBerkas(file: File | null) {
+    if (!file) return;
+    const teks = await file.text();
+    const hasil = imporJson(teks);
+    if (!hasil) {
+      tambahPesan("agent", "Berkas backup tidak dikenali. Pastikan file JSON hasil Ekspor JSON.");
+      return;
+    }
+    setSnap(hasil);
+    setDitanya([]);
+    setTeksKeluhan("");
+    setJejak([]);
+    tambahPesan("agent", "Backup dipulihkan dari berkas JSON.");
+  }
+
   function reset() {
     hapus();
     setSnap(snapshotAwal());
@@ -336,7 +372,58 @@ export default function App() {
         <section className="kartu">
           <h2>Riwayat</h2>
           <p className="bantu">Klik satu tiket untuk melihat detailnya.</p>
-          <Riwayat daftar={snap.riwayat} aktif={snap.tiket} onPilih={setDilihat} />
+          <div className="filter">
+            <input
+              type="search"
+              aria-label="Cari tiket"
+              placeholder="Cari id, gejala, lokasi…"
+              value={filter.teks ?? ""}
+              onChange={(e) => setFilter({ ...filter, teks: e.target.value })}
+            />
+            <select
+              aria-label="Filter kategori"
+              value={filter.kategori ?? ""}
+              onChange={(e) =>
+                setFilter({ ...filter, kategori: e.target.value as FilterTiket["kategori"] })
+              }
+            >
+              <option value="">Semua kategori</option>
+              {URUTAN_KATEGORI.map((k) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter prioritas"
+              value={filter.prioritas ?? ""}
+              onChange={(e) =>
+                setFilter({ ...filter, prioritas: e.target.value as FilterTiket["prioritas"] })
+              }
+            >
+              <option value="">Semua prioritas</option>
+              {(["Rendah", "Sedang", "Tinggi", "Kritis"] as const).map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter status"
+              value={filter.status ?? ""}
+              onChange={(e) =>
+                setFilter({ ...filter, status: e.target.value as FilterTiket["status"] })
+              }
+            >
+              <option value="">Semua status</option>
+              {(["Baru", "Dikerjakan", "Selesai"] as const).map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Riwayat daftar={riwayatTersaring} aktif={null} onPilih={setDilihat} />
         </section>
 
         <section className="kartu">
@@ -351,6 +438,23 @@ export default function App() {
             <button type="button" className="tautan" onClick={ekspor}>
               Ekspor CSV
             </button>
+            <button type="button" className="tautan" onClick={unduhJson}>
+              Ekspor JSON
+            </button>
+            <button type="button" className="tautan" onClick={() => berkasImpor.current?.click()}>
+              Impor JSON
+            </button>
+            <input
+              ref={berkasImpor}
+              type="file"
+              accept="application/json,.json"
+              className="sr"
+              aria-label="Berkas backup JSON"
+              onChange={(e) => {
+                void imporBerkas(e.target.files?.[0] ?? null);
+                e.target.value = "";
+              }}
+            />
             <button type="button" className="tautan" onClick={reset}>
               Reset demo
             </button>

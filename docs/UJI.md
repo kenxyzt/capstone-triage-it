@@ -61,3 +61,19 @@ Unit test menangkap **bug nyata**: regex kategori `lan` cocok dengan kata "hi**l
 
 File hasil e2e: `app/e2e/hasil-e2e.json`. Jalankan ulang: `npm test` (unit) dan `npm run e2e`
 (butuh `npm run preview` + browser dengan `--remote-debugging-port=9222`).
+
+---
+
+## v2.1 — pencarian, backup, a11y (15 Des 2026)
+
+| Lapis uji | Alat | Hasil |
+|---|---|---|
+| Unit test (mesin + storage + klien Langflow + komponen) | Vitest + RTL/jsdom | **65 / 65 lolos** |
+| Coverage (src/engine + src/lib) | v8 | **98,5% lines**, 85,9% branch, 100% fungsi |
+| Audit aksesibilitas (3 keadaan layar) | axe-core (WCAG 2.0/2.1 A+AA) | **0 pelanggaran** serious/critical |
+| End-to-end UI | Playwright-core | **23 / 23 lolos** |
+| Mode AI (mock Langflow) | Playwright-core | **5 / 5 lolos** |
+
+Temuan axe yang diperbaiki: `aria-pressed` tidak sah pada `<span>` indikator, kontras teks redup di
+bawah 4.5:1, dan area scroll jejak yang tidak bisa difokus keyboard. Ketiganya diperbaiki di kode,
+bukan diabaikan. Audit ikut berjalan di CI (`npm run e2e:a11y`).

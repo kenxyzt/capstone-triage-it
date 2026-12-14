@@ -16,14 +16,19 @@
     "coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "e2e": "node e2e/demo.mjs",
-    "e2e:ai": "node e2e/mode-ai.mjs"
+    "e2e:ai": "node e2e/mode-ai.mjs",
+    "e2e:a11y": "node e2e/a11y.mjs"
   },
   "dependencies": {
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.1.9",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.0",
@@ -31,6 +36,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "jsdom": "^26.1.0",
     "playwright-core": "^1.66.0",
     "prettier": "^3.10.3",
     "typescript": "^5.9.2",

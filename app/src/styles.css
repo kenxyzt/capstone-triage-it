@@ -202,7 +202,7 @@ button {
 .bantu {
   margin: 4px 0 10px;
   font-size: 11.5px;
-  color: #6d7583;
+  color: #8b93a1;
 }
 .kosong {
   margin: 0;
@@ -277,7 +277,7 @@ button {
 }
 .chip-ind {
   font-size: 11.5px;
-  color: #5f6773;
+  color: #8b93a1;
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 4px 9px;
@@ -307,7 +307,7 @@ button {
   animation: muncul 140ms ease-out both;
 }
 .jam {
-  color: #5f6773;
+  color: #8b93a1;
   font: 11px var(--mono);
 }
 .tahap {
@@ -434,6 +434,25 @@ button {
 }
 
 /* riwayat */
+.filter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.filter input,
+.filter select {
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 11.5px;
+  padding: 5px 7px;
+  width: 100%;
+}
+.filter input {
+  grid-column: 1 / -1;
+}
 .riwayat {
   list-style: none;
   margin: 0;
@@ -541,7 +560,7 @@ button {
   justify-content: space-between;
   gap: 10px;
   padding: 4px 2px 0;
-  color: #5f6773;
+  color: #8b93a1;
   font-size: 11.5px;
   flex-wrap: wrap;
 }

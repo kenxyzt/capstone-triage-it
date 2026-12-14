@@ -283,3 +283,22 @@ export function keCsv(riwayat: Ticket[], aktif: Ticket | null): string {
   );
   return [HEADER_CSV.join(","), ...baris].join("\n");
 }
+
+export interface FilterTiket {
+  teks?: string;
+  kategori?: Kategori | "";
+  prioritas?: Prioritas | "";
+  status?: Status | "";
+}
+
+/** Saring daftar tiket untuk panel riwayat: kata kunci + kategori + prioritas + status. */
+export function saringTiket(daftar: Ticket[], f: FilterTiket): Ticket[] {
+  const q = (f.teks ?? "").trim().toLowerCase();
+  return daftar.filter((t) => {
+    if (f.kategori && t.kategori !== f.kategori) return false;
+    if (f.prioritas && t.prioritas !== f.prioritas) return false;
+    if (f.status && t.status !== f.status) return false;
+    if (!q) return true;
+    return [t.id, t.gejala, t.kategori, t.lokasi].some((s) => s.toLowerCase().includes(q));
+  });
+}

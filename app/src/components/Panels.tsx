@@ -31,8 +31,9 @@ export function Indicators({ aktif }: { aktif: string[] }) {
       {INDIKATOR.map((i) => {
         const nyala = aktif.includes(i.nama);
         return (
-          <span key={i.nama} className={`chip-ind ${nyala ? "on" : ""}`} aria-pressed={nyala}>
+          <span key={i.nama} className={`chip-ind ${nyala ? "on" : ""}`}>
             {i.nama}
+            <span className="sr">{nyala ? " (aktif)" : " (nonaktif)"}</span>
           </span>
         );
       })}
@@ -50,7 +51,7 @@ export function Trace({ baris, waktu }: { baris: BarisJejak[]; waktu: string }) 
     return <p className="kosong">menunggu keluhan…</p>;
   }
   return (
-    <div className="jejak">
+    <div className="jejak" tabIndex={0} aria-label="Jejak agent">
       {baris.map((b, i) => (
         <div className="baris" key={`${b.tahap}-${i}`} style={{ animationDelay: `${i * 320}ms` }}>
           <span className="jam">{waktu}</span>

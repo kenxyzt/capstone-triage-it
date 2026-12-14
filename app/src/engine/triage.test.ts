@@ -11,6 +11,7 @@ import {
   lokasiDari,
   pertanyaanBerikutnya,
   prioritasDari,
+  saringTiket,
   SLA,
   slotDari,
   susunTicket,
@@ -192,5 +193,34 @@ describe("statistik & ekspor", () => {
     const baris = csv.split("\n");
     expect(baris[0]).toContain("kategori");
     expect(baris[1]).toContain('""A""');
+  });
+});
+
+describe("saringTiket (panel riwayat)", () => {
+  const daftar: Ticket[] = [
+    { ...ticket("Printer lab 2 gak mau nyetak", 1), status: "Selesai" },
+    { ...ticket("ujian sebentar lagi tapi wifi mati semua", 2), status: "Dikerjakan" },
+    { ...ticket("Akun email guru baru belum bisa login", 3) },
+  ];
+
+  it("tanpa filter mengembalikan semua tiket", () => {
+    expect(saringTiket(daftar, {})).toHaveLength(3);
+  });
+
+  it("filter kata kunci mencocokkan id, gejala, kategori, lokasi (case-insensitive)", () => {
+    expect(saringTiket(daftar, { teks: "PRINTER" })).toHaveLength(1);
+    expect(saringTiket(daftar, { teks: "tkt-20261214-002" })).toHaveLength(1);
+    expect(saringTiket(daftar, { teks: "lab 2" })).toHaveLength(1);
+  });
+
+  it("filter kategori, prioritas, dan status bisa digabung", () => {
+    expect(saringTiket(daftar, { kategori: "Jaringan" })).toHaveLength(1);
+    expect(saringTiket(daftar, { prioritas: "Kritis" })).toHaveLength(1);
+    expect(saringTiket(daftar, { status: "Selesai" })).toHaveLength(1);
+    expect(saringTiket(daftar, { kategori: "Jaringan", status: "Selesai" })).toHaveLength(0);
+  });
+
+  it("kata kunci tanpa hasil mengembalikan daftar kosong", () => {
+    expect(saringTiket(daftar, { teks: "tidak ada" })).toEqual([]);
   });
 });

@@ -1,0 +1,27 @@
+RONDE 8 — LAYER 3 SAJA: audit aksesibilitas otomatis + tes komponen
+
+Konteks: perilaku produk tetap. Ronde ini hanya menambah lapisan mutu dan memperbaiki temuan
+aksesibilitas di Layer 3.
+
+LAYER 3 — tambahan:
+- Audit axe-core (WCAG 2.0/2.1 A + AA) dijalankan otomatis lewat Playwright pada tiga keadaan:
+  tampilan awal, setelah tiket terbit, dan saat dialog riwayat terbuka. Gagal (exit 1) bila ada
+  pelanggaran severity serious/critical.
+- Perbaikan yang diminta audit:
+  · indikator tidak memakai aria-pressed pada <span> (atribut itu hanya sah untuk tombol);
+    status aktif/nonaktif dibacakan lewat teks tersembunyi .sr;
+  · kontras teks redup dinaikkan agar memenuhi 4.5:1 (warna #5f6773/#6d7583 → #8b93a1);
+  · area scroll (jejak agent) bisa difokus keyboard (tabIndex 0 + aria-label).
+- Tes komponen dengan React Testing Library + jsdom:
+  · Panels: PriorityMeter (label + jumlah blok menyala + accessible name), Indicators (kelas .on),
+    TicketCard (kosong vs isi, callback onStatus/onKoreksi/onSalin), Riwayat (onPilih, kosong),
+    StatistikPanel.
+  · App: chip printer menerbitkan tiket 001; keluhan ujian langsung Kritis tanpa pertanyaan;
+    chip akun menanyakan lokasi; pencarian riwayat menyaring daftar; reset mengosongkan tiket.
+- Tes klien Langflow: sukses (mengurai outputs, memotong 400 karakter), HTTP gagal → null,
+  error jaringan → null, jawaban tanpa message.text → null.
+- CI: job e2e menjalankan e2e biasa, e2e Mode AI, dan audit a11y.
+- Ambang coverage: lines/statements ≥ 90%, branches ≥ 85% untuk src/engine + src/lib.
+
+KRITERIA LULUS: axe 0 pelanggaran serious/critical di tiga keadaan, Esc menutup dialog, unit test
+≥ 60 lolos, e2e 23/23, Mode AI 5/5, lint & typecheck bersih, build sukses.
