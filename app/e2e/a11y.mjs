@@ -13,6 +13,8 @@ const browser = process.env.CDP_URL ? await chromium.connectOverCDP(CDP) : await
 const context = browser.contexts()[0] ?? (await browser.newContext());
 const page = await context.newPage();
 await page.setViewportSize({ width: 1440, height: 900 });
+// audit dijalankan dengan reduced-motion supaya tidak menangkap elemen yang sedang fade-in
+await page.emulateMedia({ reducedMotion: "reduce" });
 
 await page.goto(APP);
 await page.evaluate(() => localStorage.clear());
@@ -39,6 +41,7 @@ await audit("keadaan awal");
 
 await page.locator(".chip").nth(0).click();
 await page.waitForSelector(".id");
+await page.waitForTimeout(1800);
 await audit("setelah tiket terbit");
 
 await page.locator(".riwayat li button").first().click();
