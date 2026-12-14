@@ -77,3 +77,21 @@ File hasil e2e: `app/e2e/hasil-e2e.json`. Jalankan ulang: `npm test` (unit) dan 
 Temuan axe yang diperbaiki: `aria-pressed` tidak sah pada `<span>` indikator, kontras teks redup di
 bawah 4.5:1, dan area scroll jejak yang tidak bisa difokus keyboard. Ketiganya diperbaiki di kode,
 bukan diabaikan. Audit ikut berjalan di CI (`npm run e2e:a11y`).
+
+### v2.2 — perbaikan UI/UX (15 Des 2026)
+
+Hasil review desain dan yang diubah:
+
+- **Satu scroll per kolom.** Tinggi tetap kartu Jejak & Tiket (nested scrollbar) dihapus; chip contoh
+  membungkus (bukan scroll horizontal); scrollbar di-tipiskan. Dokumen tidak lagi bisa digulir di desktop.
+- **Kartu Tiket jadi fokus.** Dipindah paling atas kolom kanan, border lebih tegas, kode tiket 17px,
+  label field di atas nilai, tombol "Copy tiket" jadi tombol utama (amber).
+- **Indikator menyala benar.** Sebelumnya chip padam setelah tiket terbit karena teks keluhan di-reset;
+  sekarang indikator membaca tiket aktif (dampak luas + kunjungan fisik terlihat aktif).
+- **Komposisi chat.** Percakapan menempel ke bawah (tidak ada ruang kosong menganga), bubble punya
+  sudut berbeda untuk agen/pengguna, balasan analisis kini menyebut nomor tiket yang terbit.
+- **Tombol Kirim berlabel**, teks minimum 12px, `:focus-visible` amber di semua kontrol, `color-scheme: dark`
+  untuk kontrol native, mode `prefers-reduced-motion` tetap dihormati.
+- **Verifikasi ulang setelah redesign:** unit 65/65, e2e 23/23, Mode AI 5/5, axe 0 pelanggaran serious/
+  critical, mobile 390px tanpa overflow horizontal (`scrollWidth = clientWidth = 380`).
+- Tangkapan layar segar: `screenshots/v2-01..v2-05` (skrip `app/e2e/screenshot.mjs`).

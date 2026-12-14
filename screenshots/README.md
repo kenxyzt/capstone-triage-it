@@ -21,3 +21,16 @@ Aturan pengambilan:
 2. Untuk screenshot di browser, tutup dulu jendela lain supaya background tetap wallpaper desktop.
 3. Simpan di folder ini dengan nama persis seperti tabel (form membaca nama file saat dilampirkan).
 4. Setelah semua terkumpul, isi `docs/DRAFT-SUBMISSION.md` bagian 8.
+
+## Tangkapan layar aplikasi v2 (otomatis)
+
+`app/e2e/screenshot.mjs` mengambil ulang tangkapan layar aplikasi React (bukan versi satu-file) ke
+folder ini. Jalankan `npm run preview` di satu terminal, lalu dari folder `app`:
+
+```
+node e2e/screenshot.mjs          # butuh CDP di 127.0.0.1:9223
+```
+
+Hasil: `v2-01-awal.png`, `v2-02-tiket.png`, `v2-03-kritis.png`, `v2-04-dialog.png`,
+`v2-05-mobile.png` (390×844). Skrip mencetak `scrollWidth` vs `clientWidth` supaya overflow
+horizontal langsung kelihatan.

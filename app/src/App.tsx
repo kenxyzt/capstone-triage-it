@@ -113,7 +113,10 @@ export default function App() {
     const semua = snap.tiket ? [...snap.riwayat, snap.tiket] : snap.riwayat;
     return saringTiket(semua, filter);
   }, [snap.riwayat, snap.tiket, filter]);
-  const indikator = useMemo(() => indikatorDari(teksKeluhan), [teksKeluhan]);
+  const indikator = useMemo(
+    () => (snap.tiket ? snap.tiket.indikator : indikatorDari(teksKeluhan)),
+    [snap.tiket, teksKeluhan],
+  );
 
   function tambahPesan(siapa: Pesan["siapa"], teks: string) {
     setSnap((s) => ({ ...s, pesan: [...s.pesan, { id: idBaru(), siapa, teks }] }));
@@ -135,7 +138,7 @@ export default function App() {
     const counter = snap.counter + 1;
     const tiketBaru = susunTicket(teks, counter);
     const riwayat = snap.tiket ? [...snap.riwayat, snap.tiket] : snap.riwayat;
-    const analisis = `Analisis: keluhan ini masuk kategori ${tiketBaru.kategori}. Prioritas ${tiketBaru.prioritas} karena ${alasanPrioritas(tiketBaru.indikator)}. SLA ${tiketBaru.sla}.`;
+    const analisis = `Analisis: keluhan ini masuk kategori ${tiketBaru.kategori}. Prioritas ${tiketBaru.prioritas} karena ${alasanPrioritas(tiketBaru.indikator)}. SLA ${tiketBaru.sla}. Tiket ${tiketBaru.id} diterbitkan dan siap disalin.`;
 
     setSnap((s) => ({
       ...s,
@@ -303,6 +306,7 @@ export default function App() {
         </div>
 
         <div className="chip-baris">
+          <span className="chip-label">Contoh keluhan</span>
           {CHIP.map((c) => (
             <button key={c} type="button" className="chip" onClick={() => pakaiChip(c)}>
               {c}
@@ -333,12 +337,25 @@ export default function App() {
             aria-label="Kirim"
             onClick={() => kirim(areaTeks.current?.value ?? "")}
           >
-            →
+            Kirim
+            <span aria-hidden="true">→</span>
           </button>
         </div>
       </main>
 
       <aside className="sisi">
+        <section className="kartu tetap tiket-kartu">
+          <h2>Tiket</h2>
+          <p className="bantu">Siap copy ke sistem tiket sekolah.</p>
+          <TicketCard
+            tiket={snap.tiket}
+            onStatus={ubahStatus}
+            onKoreksi={koreksiKategori}
+            onSalin={salinTiket}
+            salin={salin}
+          />
+        </section>
+
         <section className="kartu">
           <h2>Prioritas</h2>
           <p className="bantu">Dihitung dari aturan tetap, bukan tebakan model.</p>
@@ -355,18 +372,6 @@ export default function App() {
           <h2>Jejak Agent</h2>
           <p className="bantu">Langkah yang dijalankan sebelum tiket terbit.</p>
           <Trace baris={jejak} waktu={waktuJejak} />
-        </section>
-
-        <section className="kartu tetap tiket-kartu">
-          <h2>Tiket</h2>
-          <p className="bantu">Siap copy ke sistem tiket sekolah.</p>
-          <TicketCard
-            tiket={snap.tiket}
-            onStatus={ubahStatus}
-            onKoreksi={koreksiKategori}
-            onSalin={salinTiket}
-            salin={salin}
-          />
         </section>
 
         <section className="kartu">

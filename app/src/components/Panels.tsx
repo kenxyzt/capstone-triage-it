@@ -112,7 +112,7 @@ export function TicketCard({
         ))}
       </ol>
       <div className="tiket-aksi">
-        <button type="button" className="kecil" onClick={onSalin}>
+        <button type="button" className="kecil utama" onClick={onSalin}>
           {salin}
         </button>
         <button type="button" className="kecil" onClick={onKoreksi}>
