@@ -1,0 +1,19 @@
+RONDE 5 — LAYER 2 SAJA: fitur lanjutan (perilaku lama tidak berubah)
+
+Konteks: aturan inti (kategori, prioritas, SLA, langkah, "Kritis tanpa pertanyaan", format id)
+sudah dikunci di 02. Ronde ini hanya menambah requirement; perubahan teknis ada di ronde 6
+(08-ronde6-layer3-stack.txt) supaya tetap satu masalah = satu layer.
+
+LAYER 2 — tambahan requirement:
+- Riwayat tiket: setiap tiket yang digantikan keluhan baru disimpan; daftar riwayat bisa diklik
+  untuk membuka detail tiket lama (id, prioritas, SLA, kategori, status, gejala, langkah).
+- Status tiket: Baru → Dikerjakan → Selesai, bisa diubah dari kartu tiket, ikut tersimpan.
+- Statistik sesi: total tiket, jumlah Kritis, jumlah per status, jumlah per kategori.
+- Ekspor CSV: tombol di footer mengunduh seluruh tiket dengan kolom
+  id, dibuat, status, kategori, prioritas, sla, lokasi, gejala, indikator, langkah;
+  nilai di-escape dengan benar (kutip ganda digandakan).
+- Perbaikan bug: kata "hilang" tidak boleh cocok dengan regex jaringan "lan" — pakai batas kata.
+- Semua teks UI lama, token warna, dan angka SLA tetap persis seperti 02.
+
+KRITERIA LULUS: E1–E5 tetap sama; riwayat, status, statistik, CSV bekerja; tidak ada perubahan
+pada kategori, prioritas, SLA, langkah, atau format id.

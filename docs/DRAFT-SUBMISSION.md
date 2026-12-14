@@ -58,8 +58,15 @@ bukti untuk evaluasi.
    boleh ditahan pertanyaan klarifikasi**, karena keluhan ujian harus langsung menjadi tiket.
 4. **Ronde 4 (revisi Layer 3, integrasi)** — Mode AI diarahkan ke endpoint Langflow, bukan API
    OpenAI-compatible, dengan timeout 12 detik dan fallback ke aturan tetap.
+5. **Ronde 5 (revisi Layer 2, fitur)** — riwayat tiket + detail, status tiket (Baru/Dikerjakan/
+   Selesai), statistik sesi, ekspor CSV, serta perbaikan bug regex "lan" pada kata "hilang"
+   (ditemukan unit test).
+6. **Ronde 6 (revisi Layer 3, stack & mutu)** — migrasi ke Vite + React + TypeScript; mesin aturan
+   jadi modul murni dengan 30 unit test, 23 e2e Playwright, 5 tes Mode AI, ESLint, dan CI/CD ke
+   GitHub Pages.
 
-Setiap ronde menyentuh satu layer saja; Layer 1 tidak pernah diubah setelah dikunci.
+Setiap ronde menyentuh satu layer saja; Layer 1 tidak pernah diubah setelah dikunci (hanya ditambah
+blok STACK CONSTRAINT saat migrasi ronde 6).
 
 ## 8. Screenshot yang harus dilampirkan (ambil sendiri di IBM Bob)
 1. Screenshot prompt Layer 1, 2, 3 terkirim di panel Bob (3 gambar).

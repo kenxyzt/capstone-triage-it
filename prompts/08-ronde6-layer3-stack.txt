@@ -1,0 +1,26 @@
+RONDE 6 — LAYER 3 SAJA: migrasi stack ke Vite + React + TypeScript
+
+Konteks: perilaku produk sudah dikunci di Layer 1 dan Layer 2 (lihat 01, 02, 07). Ronde ini
+hanya mengubah Layer 3 (cara membangun & menguji), bukan aturan bisnis.
+
+LAPISAN 3 — batasan teknis & output:
+- Stack: Vite 7 + React 19 + TypeScript strict. Build-time tooling boleh; runtime tetap statis,
+  tanpa backend, tanpa CDN, tanpa rahasia di repo.
+- Mesin aturan dipindah apa adanya ke src/engine/triage.ts (fungsi murni, tanpa DOM): kategori,
+  indikator, prioritas berurutan, aturan "Kritis tanpa pertanyaan", peta SLA, langkah, format id
+  TKT-YYYYMMDD-NNN, statistik, ekspor CSV.
+- Perbaikan bug: regex jaringan "lan" harus pakai batas kata (\blan\b) supaya "hilang" tidak
+  dianggap jaringan. Sertakan tes regresi.
+- UI React: komponen di src/components, state di App.tsx, penyimpanan di src/lib/storage.ts dengan
+  kunci localStorage "helpdesk-triage-v2", klien Langflow di src/lib/langflow.ts:
+  timeout 12 detik, gagal mengembalikan null, tidak pernah melempar error.
+- Error boundary: galat render menampilkan pesan + tombol muat ulang / reset, bukan halaman putih.
+- Aksesibilitas: dialog riwayat menutup dengan Esc dan memindahkan fokus ke tombol Tutup.
+- Mutu: Vitest minimal 30 tes (E1–E5, Kritis, SLA, id, CSV, statistik, regresi "lan"); ESLint
+  (typescript-eslint + react-hooks) bersih; e2e Playwright-core 23/23; tes Mode AI (mock Langflow)
+  5/5; build tsc -b && vite build sukses.
+- CI/CD: GitHub Actions menjalankan lint + test + build lalu deploy ke GitHub Pages pada tiap push.
+- Versi satu file tetap diarsipkan di legacy/index.html sebagai jejak iterasi.
+
+KRITERIA LULUS: semua tes lama tetap hijau, unit 30/30, e2e 23/23, Mode AI 5/5, lint bersih,
+build sukses, halaman live di GitHub Pages.
