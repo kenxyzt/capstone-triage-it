@@ -1,0 +1,120 @@
+{
+  "waktu": "2026-12-14T16:39:47.000Z",
+  "hasil": [
+    {
+      "nama": "T1 chip tersedia 4",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T1 jejak kosong",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T2 id tiket format",
+      "lulus": true,
+      "detail": "TKT-20261214-001"
+    },
+    {
+      "nama": "T2 kategori Perangkat Cetak",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T2 prioritas Tinggi",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T2 SLA 3 jam kerja",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T2 lokasi Lab 2",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T2 jejak 5 baris",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T4 id lanjut 002",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T4 Kritis",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T4 SLA 30 menit",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T4 tanpa pertanyaan baru",
+      "lulus": true,
+      "detail": "0 -> 0"
+    },
+    {
+      "nama": "T6 bubble audit muncul",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T6 tiket tetap 002",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "status jadi Selesai",
+      "lulus": false,
+      "detail": ""
+    },
+    {
+      "nama": "riwayat berisi 2 tiket",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "statistik total 2 & kritis 1",
+      "lulus": true,
+      "detail": "2 TIKET 1 KRITIS 0 DIKERJAKAN 1 SELESAI Perangkat Cetak 1 Data & Backup 1"
+    },
+    {
+      "nama": "detail riwayat terbuka",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "CSV berisi header dan 2 baris",
+      "lulus": true,
+      "detail": "3 baris"
+    },
+    {
+      "nama": "T7 reload mempertahankan tiket 002",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "T7 reload mempertahankan status Selesai",
+      "lulus": false,
+      "detail": ""
+    },
+    {
+      "nama": "T9 tanpa error konsol",
+      "lulus": false,
+      "detail": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "nama": "reset mengosongkan tiket",
+      "lulus": true,
+      "detail": ""
+    }
+  ]
+}
